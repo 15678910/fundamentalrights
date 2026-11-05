@@ -24,6 +24,10 @@ const types = Object.keys(typeMeta).filter((t) => all.some((i) => i.data.type ==
     ))}
   </div>
   <div class="sidebar-group">
+    <h3>직접 만들기</h3>
+    <a href={`${base}teachers/letter-maker`} aria-current={current === "letter-maker" ? "page" : undefined}>✍️ 가정통신문 만들기</a>
+  </div>
+  <div class="sidebar-group">
     <h3>수업 진행</h3>
     <a href={`${base}lessons`} aria-current={current === "lessons" ? "page" : undefined}>🧑‍🏫 수업하기 (단계별 진행)</a>
   </div>
