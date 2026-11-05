@@ -40,6 +40,10 @@ const badgeBg = typeColors[entry.data.type] ?? "var(--card)";
     </span>
   </div>
 
+  {entry.id.includes("존엄의-대화법") && (
+    <p class="no-print" style="margin:0 0 1.2rem"><a href={`${import.meta.env.BASE_URL}teachers/letter-maker?t=${encodeURIComponent(entry.id)}`} style="display:inline-block;min-height:48px;line-height:48px;padding:0 1.2rem;border:2px solid var(--accent);border-radius:999px;text-decoration:none;font-weight:700;color:var(--accent)">✍️ 이 편지를 고쳐서 우리 반 통신문 만들기</a></p>
+  )}
+
   <article>
     <Content />
   </article>
