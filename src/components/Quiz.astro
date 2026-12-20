@@ -1,9 +1,11 @@
 ---
-const { questions = [] } = Astro.props;
+const { questions = [], article } = Astro.props;
 ---
 {questions.map((q: any) => (
   <div
     data-quiz
+    data-quiz-article={article}
+    data-quiz-q={q.question}
     data-answer={q.answer}
     data-explanation={q.explanation}
     style="border-left:4px solid var(--accent);background:var(--card);border-radius:6px;padding:.75rem 1rem;margin:1rem 0"

@@ -5,6 +5,7 @@ import DifficultyToggle from "../../components/DifficultyToggle.astro";
 import OriginalText from "../../components/OriginalText.astro";
 import Quiz from "../../components/Quiz.astro";
 import ThinkFirst from "../../components/ThinkFirst.astro";
+import StudyTools from "../../components/StudyTools.astro";
 import InfoSection from "../../components/InfoSection.astro";
 import { getCategory } from "../../lib/categories";
 import Sidebar from "../../components/Sidebar.astro";
@@ -37,6 +38,8 @@ const comic = comics.find((c) => c.data.order === entry.data.article);
 
   <DifficultyToggle />
 
+  <StudyTools article={entry.data.article} questions={(entry.data.quiz ?? []).map((q) => q.question)} />
+
   <ThinkFirst article={entry.data.article} title={entry.data.title} />
 
   <article>
@@ -57,8 +60,9 @@ const comic = comics.find((c) => c.data.order === entry.data.article);
     </section>
   )}
 
-  {entry.data.quiz.length > 0 && <Quiz questions={entry.data.quiz} />}
+  {entry.data.quiz.length > 0 && <Quiz questions={entry.data.quiz} article={entry.data.article} />}
 
   <script src={`${base}scripts/difficulty-toggle.js`} is:inline></script>
+  <script src={`${base}scripts/mastery.js`} is:inline></script>
   <script src={`${base}scripts/quiz-client.js`} is:inline></script>
 </BaseLayout>
