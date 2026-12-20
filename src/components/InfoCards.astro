@@ -20,6 +20,7 @@ const { items, uid } = Astro.props;
         >
           <span class="card-icon" aria-hidden="true">{it.icon}</span>
           <span class="card-title">{it.title}</span>
+          <span class="card-rule" aria-hidden="true"></span>
           <span class="card-hint">{it.hint}</span>
           <span class="card-state" aria-hidden="true">＋ 펼치기</span>
         </button>
@@ -65,11 +66,39 @@ const { items, uid } = Astro.props;
     cursor: pointer;
     word-break: keep-all;
     overflow-wrap: break-word;
+    transition: background-color .28s ease, border-color .28s ease, box-shadow .28s ease, transform .28s ease;
   }
-  .card:hover { border-color: var(--accent); }
+  /* 마우스를 대거나 키보드로 고르면 바탕이 은은하게 강조색으로 물든다(글자색은 그대로라 읽기 쉽다) */
   .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .card[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent) inset; }
-  .card-icon { font-size: 1.6rem; line-height: 1; }
+  .card:focus-visible,
+  .card[aria-expanded="true"] {
+    border-color: var(--accent);
+    background: var(--bg);
+    background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  }
+  .card[aria-expanded="true"] { box-shadow: 0 0 0 1px var(--accent) inset; }
+  @media (hover: hover) {
+    .card:hover {
+      border-color: var(--accent);
+      background: var(--bg);
+      background: color-mix(in srgb, var(--accent) 9%, var(--card));
+      box-shadow: 0 8px 20px rgba(15, 23, 42, .10);
+      transform: translateY(-2px);
+    }
+    .card:hover .card-icon { transform: scale(1.1); }
+    .card:hover .card-rule { width: 72%; background: var(--accent); }
+  }
+  .card[aria-expanded="true"] .card-rule, .card:focus-visible .card-rule { width: 72%; background: var(--accent); }
+  .card-icon { font-size: 1.6rem; line-height: 1; transition: transform .28s ease; }
+  .card-rule {
+    display: block;
+    width: 36%;
+    height: 2px;
+    margin: .1rem 0 .15rem;
+    background: var(--border);
+    border-radius: 2px;
+    transition: width .3s ease, background-color .28s ease;
+  }
   .card-title { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
   .card-hint { font-size: 1rem; color: var(--muted); line-height: 1.4; }
   .card-state { margin-top: .2rem; font-size: 1rem; font-weight: 600; color: var(--muted); }
@@ -103,6 +132,13 @@ const { items, uid } = Astro.props;
     cursor: pointer;
   }
   .panel-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* 움직임 줄이기 설정을 쓰는 사람에게는 이동·확대·늘어남 없이 색만 바뀐다 */
+  @media (prefers-reduced-motion: reduce) {
+    .card, .card-icon, .card-rule { transition: none; }
+    .card:hover { transform: none; }
+    .card:hover .card-icon { transform: none; }
+  }
 
   /* 인쇄할 때는 카드 줄은 숨기고 모든 내용을 펼쳐서 낸다 */
   @media print {
