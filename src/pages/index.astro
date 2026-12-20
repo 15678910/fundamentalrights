@@ -207,12 +207,16 @@ const sectionGroups = [
       padding: 1rem; border-radius: 16px; text-decoration: none; color: var(--fg);
       background: var(--card); border: 1px solid var(--border);
       border-top: 4px solid var(--cat);
-      transition: box-shadow .2s ease, transform .2s ease;
+      transition: box-shadow .25s ease, transform .25s ease, background-color .25s ease;
     }
     .cat-card img { margin-bottom: .4rem; }
     .cat-name { font-weight: 800; font-size: 1.05rem; line-height: 1.35; }
     .cat-count { font-size: .92rem; color: var(--muted); }
-    .cat-card:hover { box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .45); transform: translateY(-3px); }
+    .cat-card:hover, .cat-card:focus-visible {
+      box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .45); transform: translateY(-3px);
+      background: var(--card);
+      background: color-mix(in srgb, var(--cat) 12%, var(--card));
+    }
 
     .browse-group { margin-top: 1.5rem; }
     .browse-group h3 {
@@ -224,12 +228,16 @@ const sectionGroups = [
       display: flex; flex-direction: column; gap: .2rem; padding: 1rem 1.1rem;
       border-radius: 14px; text-decoration: none; color: var(--fg);
       background: var(--bg); border: 1px solid var(--border);
-      transition: border-color .2s ease, box-shadow .2s ease;
+      transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease, transform .25s ease;
     }
     .browse-card strong { font-size: 1.1rem; line-height: 1.4; }
     .browse-card strong::after { content: " →"; color: var(--accent); }
     .browse-card span { font-size: .95rem; line-height: 1.55; color: var(--muted); }
-    .browse-card:hover { border-color: var(--accent); box-shadow: 0 8px 20px -14px rgba(15, 23, 42, .5); }
+    .browse-card:hover, .browse-card:focus-visible {
+      border-color: var(--accent); box-shadow: 0 8px 20px -14px rgba(15, 23, 42, .5); transform: translateY(-2px);
+      background: var(--bg);
+      background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+    }
 
     @media (max-width: 640px) {
       .slider { margin-top: 2rem; border-radius: 14px; }
@@ -243,7 +251,7 @@ const sectionGroups = [
 
     @media (prefers-reduced-motion: reduce) {
       .slider-track, .cat-card, .browse-card { transition: none; }
-      .cat-card:hover { transform: none; }
+      .cat-card:hover, .browse-card:hover { transform: none; }
     }
   </style>
 
