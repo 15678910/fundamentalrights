@@ -1,0 +1,145 @@
+---
+// 내 익힘 지도: 조항별로 퀴즈를 얼마나 익혔는지 한눈에 보여 준다.
+// 기록은 이 기기(localStorage)에만 있고, 서버로 보내지 않는다.
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HomeSidebar from "../components/HomeSidebar.astro";
+import { CATEGORIES } from "../lib/categories";
+
+const base = import.meta.env.BASE_URL;
+const rights = (await getCollection("rights")).sort((a, b) => a.data.article - b.data.article);
+const items = rights.map((r) => ({
+  id: r.id,
+  article: r.data.article,
+  title: r.data.title,
+  category: r.data.category ?? "",
+  questions: (r.data.quiz ?? []).map((q) => q.question),
+}));
+const groups = CATEGORIES.map((c) => ({ ...c, items: items.filter((i) => i.category === c.key) })).filter((g) => g.items.length > 0);
+const total = items.length;
+---
+<BaseLayout title="내 익힘 지도 — 우리 헌법 기본권">
+  <HomeSidebar slot="sidebar" current="progress" />
+  <h1>🗺️ 내 익힘 지도</h1>
+  <p class="pg-lead">
+    조항마다 퀴즈 문제의 <strong>90% 이상을 가장 최근에 맞히면 ‘익힘’</strong>이에요. 틀려도 괜찮아요. 다시 풀어서 맞히면 돼요.
+    내 기록은 <strong>이 기기에만</strong> 저장되고, 다른 곳으로 보내지 않아요.
+  </p>
+
+  <section class="pg-summary" aria-labelledby="pg-sum-h">
+    <h2 id="pg-sum-h">내 진행 상황</h2>
+    <p class="pg-count"><strong id="pg-mastered">0</strong> / {total} 조항 익힘 <span id="pg-practicing" class="pg-sub"></span></p>
+    <progress id="pg-bar" max={total} value="0" aria-labelledby="pg-sum-h"></progress>
+    <p id="pg-next" class="pg-next" hidden>
+      <span id="pg-next-text"></span>
+      <a id="pg-next-link" href={`${base}rights`}></a>
+    </p>
+    <div class="pg-actions">
+      <a class="pg-btn pg-btn-main" href={`${base}quiz`}>🎲 퀴즈 풀러 가기</a>
+      <button type="button" id="pg-clear" class="pg-btn pg-btn-quiet">기록 지우기</button>
+    </div>
+  </section>
+
+  {groups.map((g) => (
+    <section class="pg-group" aria-labelledby={`pg-g-${g.key}`}>
+      <h2 id={`pg-g-${g.key}`} style={`border-left:6px solid ${g.color};padding-left:.6rem`}>{g.label}</h2>
+      <div class="pg-grid">
+        {g.items.map((i) => (
+          <a class="pg-tile" href={`${base}rights/${i.id}`} data-article={i.article} data-status="new">
+            <span class="pg-tile-no">제{i.article}조</span>
+            <span class="pg-tile-title">{i.title}</span>
+            <span class="pg-tile-state" data-state>⬜ 아직</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <script type="application/json" id="pg-data" set:html={JSON.stringify(items).replace(/</g, "\\u003c")}></script>
+  <script src={`${base}scripts/mastery.js`} is:inline></script>
+  <script is:inline>
+    (function () {
+      var dataEl = document.getElementById("pg-data");
+      if (!dataEl || !window.Mastery) return;
+      var items = JSON.parse(dataEl.textContent || "[]");
+      var tiles = {};
+      document.querySelectorAll(".pg-tile").forEach(function (t) { tiles[t.getAttribute("data-article")] = t; });
+
+      function render() {
+        var store = window.Mastery.load();
+        var mastered = 0, practicing = 0, nextItem = null, nextKind = "";
+        items.forEach(function (it) {
+          var s = window.Mastery.evaluate(store, it.article, it.questions);
+          var tile = tiles[String(it.article)];
+          if (!tile) return;
+          tile.setAttribute("data-status", s.status);
+          var state = tile.querySelector("[data-state]");
+          if (s.status === "mastered") { mastered++; state.textContent = "✅ 익힘 (" + s.correct + "/" + s.total + ")"; }
+          else if (s.status === "practicing") {
+            practicing++; state.textContent = "🌱 연습 중 (" + s.correct + "/" + s.total + ")";
+            if (nextKind !== "practicing") { nextItem = it; nextKind = "practicing"; }
+          } else {
+            state.textContent = "⬜ 아직";
+            if (!nextItem) { nextItem = it; nextKind = "new"; }
+          }
+        });
+        document.getElementById("pg-mastered").textContent = mastered;
+        document.getElementById("pg-bar").value = mastered;
+        document.getElementById("pg-practicing").textContent = practicing > 0 ? "· 연습 중 " + practicing + "조항" : "";
+        var nextBox = document.getElementById("pg-next");
+        var link = document.getElementById("pg-next-link");
+        var text = document.getElementById("pg-next-text");
+        if (nextItem) {
+          text.textContent = nextKind === "practicing" ? "이어서 도전해 볼까요? " : "처음 시작해 볼까요? ";
+          link.textContent = "제" + nextItem.article + "조 · " + nextItem.title + " →";
+          link.href = tiles[String(nextItem.article)].getAttribute("href");
+        } else {
+          text.textContent = "모든 조항을 익혔어요! 정말 대단해요. 퀴즈로 다시 확인해 봐도 좋아요.";
+          link.textContent = "";
+        }
+        nextBox.hidden = false;
+      }
+      render();
+      window.addEventListener("mastery:update", render);
+      document.getElementById("pg-clear").addEventListener("click", function () {
+        if (window.confirm("익힘 기록을 모두 지울까요? 되돌릴 수 없어요.")) window.Mastery.clear();
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .pg-lead { font-size: 1.05rem; word-break: keep-all; overflow-wrap: break-word; }
+  .pg-summary {
+    margin: 1.6rem 0; padding: 1.1rem 1.2rem; background: var(--card);
+    border: 1px solid var(--border); border-left: 5px solid var(--brand); border-radius: 12px;
+  }
+  .pg-summary h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+  .pg-count { font-size: 1.3rem; margin: 0 0 .5rem; }
+  .pg-sub { font-size: 1rem; color: var(--muted); }
+  #pg-bar { width: 100%; height: 1.1rem; accent-color: var(--brand); }
+  .pg-next { margin: .8rem 0 0; line-height: 1.8; word-break: keep-all; overflow-wrap: break-word; }
+  .pg-next a { font-weight: 700; }
+  .pg-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
+  .pg-btn {
+    display: inline-flex; align-items: center; min-height: 48px; padding: .5rem 1.3rem; box-sizing: border-box;
+    font: inherit; font-weight: 700; cursor: pointer; text-decoration: none;
+    color: var(--fg); background: var(--bg); border: 2px solid var(--border); border-radius: 999px;
+  }
+  .pg-btn-main { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .pg-btn-quiet { color: var(--muted); font-weight: 400; }
+  .pg-btn:focus-visible, .pg-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pg-group { margin: 2.2rem 0; }
+  .pg-group h2 { font-size: 1.2rem; margin: 0 0 .8rem; }
+  .pg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .8rem; }
+  .pg-tile {
+    display: flex; flex-direction: column; gap: .2rem; min-height: 48px; padding: .8rem 1rem;
+    color: var(--fg); text-decoration: none; background: var(--bg);
+    border: 2px solid var(--border); border-radius: 12px; word-break: keep-all; overflow-wrap: break-word;
+  }
+  .pg-tile-no { color: var(--muted); font-size: 1rem; }
+  .pg-tile-title { font-weight: 700; line-height: 1.5; }
+  .pg-tile-state { font-size: 1rem; }
+  .pg-tile[data-status="mastered"] { border-color: var(--brand); border-width: 3px; background: var(--card); }
+  .pg-tile[data-status="practicing"] { border-style: dashed; border-color: var(--accent); }
+</style>

@@ -1,0 +1,190 @@
+---
+// 권리 페이지의 '나의 공부 도우미': 익힘 상태, 다음 단계 안내, 25분 집중 타이머.
+// 기록은 이 기기(localStorage)에만 저장된다. 퀴즈·본문 내용은 건드리지 않고 읽기만 한다.
+interface Props { article: number; questions: string[] }
+const { article, questions } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<section class="study" data-study data-article={article} data-questions={JSON.stringify(questions)} aria-labelledby={`study-h-${article}`}>
+  <h2 id={`study-h-${article}`}>📈 나의 공부 도우미</h2>
+
+  <div class="study-row">
+    <p class="study-status" data-study-status role="status"></p>
+    <p class="study-next" data-study-next hidden>
+      <span data-study-next-text></span>
+      <button type="button" class="study-btn" data-study-next-btn hidden></button>
+    </p>
+    <p class="study-map"><a href={`${base}progress`}>🗺️ 내 익힘 지도 보기</a></p>
+  </div>
+
+  <div class="study-row study-timer" data-timer>
+    <p class="study-timer-title" data-timer-label>⏱ 집중 시간 · 25분</p>
+    <p class="study-clock" data-timer-clock role="timer" aria-live="off">25:00</p>
+    <div class="study-actions">
+      <button type="button" class="study-btn study-btn-main" data-timer-toggle>시작</button>
+      <button type="button" class="study-btn" data-timer-reset>처음으로</button>
+    </div>
+    <p class="study-note" data-timer-msg role="status">한 조항을 25분 동안 집중해서 공부하고, 5분 쉬어요.</p>
+  </div>
+</section>
+
+<style>
+  .study {
+    margin: 1.6rem 0;
+    padding: 1.1rem 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--brand);
+    border-radius: 12px;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .study h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
+  .study-row { margin: 0 0 1rem; }
+  .study-row:last-child { margin-bottom: 0; }
+  .study-status { margin: 0 0 .4rem; font-weight: 700; line-height: 1.7; }
+  .study-next { margin: 0 0 .4rem; line-height: 1.7; }
+  .study-map { margin: 0; }
+  .study-map a { display: inline-block; min-height: 48px; line-height: 48px; }
+  .study-timer { padding-top: 1rem; border-top: 1px dashed var(--border); }
+  .study-timer-title { margin: 0 0 .2rem; font-weight: 700; }
+  .study-clock { margin: 0 0 .5rem; font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .study-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .study-btn {
+    min-height: 48px; padding: .5rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer;
+    color: var(--fg); background: var(--bg); border: 2px solid var(--border); border-radius: 999px;
+  }
+  .study-btn-main { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .study-btn:hover { opacity: .85; }
+  .study-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .study-note { margin: .5rem 0 0; color: var(--muted); line-height: 1.7; }
+</style>
+
+<script>
+  // 저장소·기록 모듈을 못 쓰는 환경에서도 타이머는 그대로 동작해야 한다.
+  const LEVELS = ["easy", "normal", "detailed"];
+  const LABEL: Record<string, string> = { easy: "쉬운 말", normal: "보통", detailed: "자세히" };
+  const w = window as any;
+
+  document.querySelectorAll<HTMLElement>("[data-study]").forEach((box) => {
+    const article = Number(box.dataset.article);
+    let questions: string[] = [];
+    try { questions = JSON.parse(box.dataset.questions || "[]"); } catch { /* 무시 */ }
+
+    const statusEl = box.querySelector<HTMLElement>("[data-study-status]")!;
+    const nextEl = box.querySelector<HTMLElement>("[data-study-next]")!;
+    const nextText = box.querySelector<HTMLElement>("[data-study-next-text]")!;
+    const nextBtn = box.querySelector<HTMLButtonElement>("[data-study-next-btn]")!;
+
+    function currentLevel(): string {
+      try {
+        const v = localStorage.getItem("difficulty");
+        if (v && LEVELS.includes(v)) return v;
+      } catch { /* 무시 */ }
+      return "easy";
+    }
+
+    function renderMastery() {
+      if (!w.Mastery) { statusEl.textContent = ""; nextEl.hidden = true; return; }
+      const s = w.Mastery.stats(article, questions);
+      nextBtn.hidden = true;
+      nextBtn.onclick = null;
+      if (s.status === "mastered") {
+        statusEl.textContent = `✅ 익힘 — 이 조항 퀴즈 ${s.total}문제 중 ${s.correct}문제를 맞혔어요.`;
+        const idx = LEVELS.indexOf(currentLevel());
+        if (idx < LEVELS.length - 1) {
+          const nextLevel = LEVELS[idx + 1];
+          nextText.textContent = `잘했어요! 지금 ‘${LABEL[LEVELS[idx]]}’ 설명을 보고 있어요. ‘${LABEL[nextLevel]}’ 설명도 읽어 볼까요?`;
+          nextBtn.textContent = `‘${LABEL[nextLevel]}’ 설명 보기`;
+          nextBtn.hidden = false;
+          nextBtn.onclick = () => {
+            document.querySelector<HTMLButtonElement>(`[data-difficulty-btn="${nextLevel}"]`)?.click();
+            renderMastery();
+          };
+        } else {
+          nextText.textContent = "세 단계를 모두 읽고 익혔어요! 다른 조항에도 도전해 보세요.";
+        }
+        nextEl.hidden = false;
+      } else if (s.status === "practicing") {
+        statusEl.textContent = `🌱 연습 중 — 퀴즈 ${s.total}문제 중 ${s.correct}문제를 맞혔어요. (가장 최근에 푼 결과예요.)`;
+        nextText.textContent = `아래 퀴즈에서 다시 도전해 보세요. ${s.total}문제 중 90% 이상을 맞히면 ‘익힘’이 돼요.`;
+        nextEl.hidden = false;
+      } else {
+        statusEl.textContent = "⬜ 아직 시작 전이에요.";
+        nextText.textContent = "설명을 읽고, 아래 퀴즈로 확인해 보세요. 모두 맞히면 ‘익힘’ 표시가 생겨요.";
+        nextEl.hidden = false;
+      }
+    }
+    renderMastery();
+    window.addEventListener("mastery:update", renderMastery);
+    // 난이도 단추를 누르면 다음 단계 안내도 새로 맞춘다.
+    document.querySelectorAll("[data-difficulty-btn]").forEach((b) => b.addEventListener("click", () => setTimeout(renderMastery, 0)));
+
+    // ---------- 집중 타이머 (25분 집중 → 5분 쉬기) ----------
+    const clock = box.querySelector<HTMLElement>("[data-timer-clock]")!;
+    const label = box.querySelector<HTMLElement>("[data-timer-label]")!;
+    const toggle = box.querySelector<HTMLButtonElement>("[data-timer-toggle]")!;
+    const reset = box.querySelector<HTMLButtonElement>("[data-timer-reset]")!;
+    const msg = box.querySelector<HTMLElement>("[data-timer-msg]")!;
+    const MODES = {
+      study: { sec: 25 * 60, label: "⏱ 집중 시간 · 25분" },
+      rest: { sec: 5 * 60, label: "☕ 쉬는 시간 · 5분" },
+    };
+    let mode: "study" | "rest" = "study";
+    let remain = MODES.study.sec; // 남은 초
+    let endAt = 0; // 돌아가는 중일 때 끝나는 시각(ms)
+    let timer: number | undefined;
+
+    function fmt(sec: number) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+    function show() {
+      clock.textContent = fmt(Math.max(0, remain));
+      label.textContent = MODES[mode].label;
+    }
+    function stop() {
+      window.clearInterval(timer);
+      timer = undefined;
+      toggle.textContent = "시작";
+    }
+    function tick() {
+      remain = Math.round((endAt - Date.now()) / 1000);
+      if (remain <= 0) {
+        stop();
+        if (mode === "study") {
+          mode = "rest";
+          msg.textContent = "25분이 지났어요! 잘했어요. 눈을 쉬게 하고 물 한 잔 마시며 5분 쉬어요. 쉴 준비가 되면 ‘시작’을 눌러요.";
+        } else {
+          mode = "study";
+          msg.textContent = "쉬는 시간이 끝났어요. 다시 집중할 준비가 되면 ‘시작’을 눌러요.";
+        }
+        remain = MODES[mode].sec;
+      }
+      show();
+    }
+    toggle.addEventListener("click", () => {
+      if (timer !== undefined) {
+        // 멈춤: 남은 시간을 그대로 둔다.
+        remain = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+        stop();
+        msg.textContent = "잠깐 멈췄어요. 다시 ‘시작’을 누르면 이어서 갑니다.";
+        show();
+        return;
+      }
+      endAt = Date.now() + remain * 1000;
+      timer = window.setInterval(tick, 500);
+      toggle.textContent = "멈춤";
+      msg.textContent = mode === "study" ? "집중하는 중이에요. 이 조항 하나에만 마음을 모아 봐요." : "푹 쉬어요.";
+    });
+    reset.addEventListener("click", () => {
+      stop();
+      mode = "study";
+      remain = MODES.study.sec;
+      msg.textContent = "처음으로 돌아왔어요.";
+      show();
+    });
+    show();
+  });
+</script>

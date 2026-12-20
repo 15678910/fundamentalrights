@@ -241,6 +241,7 @@ const dataJson = JSON.stringify(pool);
   }
 </style>
 
+<script src={`${base}scripts/mastery.js`} is:inline></script>
 <script is:inline>
 (function () {
   var dataEl = document.getElementById('quiz-data');
@@ -531,6 +532,8 @@ const dataJson = JSON.stringify(pool);
       delete wrongMemo[qid(item)];
     }
     saveWrong();
+    // 조항별 익힘 기록(익힘 지도에서 쓴다)
+    if (window.Mastery) window.Mastery.record(item.article, item.q, chosen === correct);
 
     // Show explanation
     qExplanation.textContent = item.explanation;
