@@ -1,0 +1,142 @@
+---
+// 권리 페이지의 보조 설명을 '네모 카드'로 보여 준다.
+// 처음에는 소제목만 카드로 보이고, 카드를 누르면 그 내용이 카드 줄 아래에 펼쳐진다.
+// 내용 글은 그대로 두고, 보여 주는 방식만 바꾼다.
+interface Item { key: string; icon: string; title: string; hint: string; text?: string; list?: string[] }
+interface Props { items: Item[]; uid: string }
+const { items, uid } = Astro.props;
+---
+{items.length > 0 && (
+  <section class="cards" data-cards aria-label="더 알아보기">
+    <div class="cards-grid">
+      {items.map((it) => (
+        <button
+          type="button"
+          class="card"
+          id={`card-${uid}-${it.key}`}
+          aria-expanded="false"
+          aria-controls={`panel-${uid}-${it.key}`}
+          data-card={it.key}
+        >
+          <span class="card-icon" aria-hidden="true">{it.icon}</span>
+          <span class="card-title">{it.title}</span>
+          <span class="card-hint">{it.hint}</span>
+          <span class="card-state" aria-hidden="true">＋ 펼치기</span>
+        </button>
+      ))}
+    </div>
+
+    {items.map((it) => (
+      <div class="panel" id={`panel-${uid}-${it.key}`} role="region" aria-labelledby={`card-${uid}-${it.key}`} data-panel={it.key} hidden>
+        <h2 class="panel-title">{it.icon} {it.title}</h2>
+        {it.text && <p class="panel-text">{it.text}</p>}
+        {it.list && (
+          <ul class="panel-list">
+            {it.list.map((q) => <li>{q}</li>)}
+          </ul>
+        )}
+        <button type="button" class="panel-close" data-close={it.key}>－ 접기</button>
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  .cards { margin: 1.8rem 0; }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: .8rem;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem;
+    min-height: 120px;
+    padding: .9rem .6rem;
+    font: inherit;
+    color: var(--fg);
+    text-align: center;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .card[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent) inset; }
+  .card-icon { font-size: 1.6rem; line-height: 1; }
+  .card-title { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+  .card-hint { font-size: 1rem; color: var(--muted); line-height: 1.4; }
+  .card-state { margin-top: .2rem; font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .card[aria-expanded="true"] .card-state::before { content: "펼쳐짐"; }
+  .card[aria-expanded="true"] .card-state { font-size: 0; }
+  .card[aria-expanded="true"] .card-state::before { font-size: 1rem; }
+
+  .panel {
+    margin-top: 1rem;
+    padding: 1rem 1.2rem 1.1rem;
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .panel[hidden] { display: none; }
+  .panel-title { font-size: 1.15rem; margin: 0 0 .6rem; }
+  .panel-text { margin: 0; white-space: pre-line; }
+  .panel-list { margin: 0; padding-left: 1.2rem; line-height: 1.9; }
+  .panel-close {
+    margin-top: .9rem;
+    min-height: 48px;
+    padding: .5rem 1.2rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--fg);
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .panel-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* 인쇄할 때는 카드 줄은 숨기고 모든 내용을 펼쳐서 낸다 */
+  @media print {
+    .cards-grid, .panel-close { display: none !important; }
+    .panel[hidden] { display: block !important; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-cards]").forEach((box) => {
+    const cards = Array.from(box.querySelectorAll<HTMLButtonElement>("[data-card]"));
+    const panels = Array.from(box.querySelectorAll<HTMLElement>("[data-panel]"));
+
+    function show(key: string | null) {
+      cards.forEach((c) => c.setAttribute("aria-expanded", String(c.dataset.card === key)));
+      panels.forEach((p) => { p.hidden = p.dataset.panel !== key; });
+    }
+    cards.forEach((c) =>
+      c.addEventListener("click", () => {
+        const open = c.getAttribute("aria-expanded") === "true";
+        show(open ? null : c.dataset.card!);
+        if (!open) {
+          // 내용이 화면 밖에 있으면 보이는 곳으로 부드럽게 옮긴다(움직임 줄이기 설정을 지킨다).
+          const p = panels.find((x) => !x.hidden);
+          const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          p?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+        }
+      }),
+    );
+    box.querySelectorAll<HTMLButtonElement>("[data-close]").forEach((b) =>
+      b.addEventListener("click", () => {
+        show(null);
+        box.querySelector<HTMLButtonElement>(`[data-card="${b.dataset.close}"]`)?.focus();
+      }),
+    );
+  });
+</script>
