@@ -73,6 +73,7 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
       termOrder.forEach(function (item) {
         var btn = document.createElement("button");
         btn.type = "button";
+        btn.className = "gl-card";
         btn.setAttribute("style", cardStyle("font-weight:700;font-size:1.08rem;"));
         btn.textContent = item.term;
         btn.dataset.term = item.term;
@@ -84,6 +85,7 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
       defOrder.forEach(function (item) {
         var btn = document.createElement("button");
         btn.type = "button";
+        btn.className = "gl-card";
         btn.setAttribute("style", cardStyle("color:var(--text,#111);"));
         btn.textContent = item.short;
         btn.dataset.term = item.term;
@@ -105,8 +107,10 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
         // deselect previous term if any
         if (selectedTerm && selectedTerm !== btn) {
           selectedTerm.setAttribute("style", cardStyle("font-weight:700;font-size:1.08rem;"));
+          delete selectedTerm.dataset.sel;
         }
         selectedTerm = btn;
+        btn.dataset.sel = "1";
         btn.setAttribute("style", cardStyle("font-weight:700;font-size:1.08rem;border-color:#2563eb;background:#eff6ff;"));
         return;
       }
@@ -115,7 +119,9 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
       if (!selectedTerm) {
         // highlight briefly to hint user should pick term first
         btn.setAttribute("style", cardStyle("border-color:#f59e0b;background:#fffbeb;"));
+        btn.dataset.flash = "1";
         setTimeout(function () {
+          delete btn.dataset.flash;
           if (btn.dataset.locked !== "1") {
             btn.setAttribute("style", cardStyle(""));
           }
@@ -133,6 +139,7 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
         btn.setAttribute("style", lockStyle + "color:#166534;");
         selectedTerm.dataset.locked = "1";
         btn.dataset.locked = "1";
+        delete selectedTerm.dataset.sel;
         selectedTerm.removeEventListener("click", onCardClick);
         btn.removeEventListener("click", onCardClick);
         selectedTerm = null;
@@ -149,8 +156,13 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
         selectedTerm.setAttribute("style", wrongStyleTerm);
         btn.setAttribute("style", wrongStyleDef);
         var prevTerm = selectedTerm;
+        delete prevTerm.dataset.sel;
+        prevTerm.dataset.flash = "1";
+        btn.dataset.flash = "1";
         selectedTerm = null;
         setTimeout(function () {
+          delete prevTerm.dataset.flash;
+          delete btn.dataset.flash;
           if (prevTerm.dataset.locked !== "1") {
             prevTerm.setAttribute("style", cardStyle("font-weight:700;font-size:1.08rem;"));
           }
@@ -165,6 +177,25 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
     startRound();
   })();
   </script>
+
+  <style is:global>
+    /* 짝맞추기 카드: 마우스를 대면 바탕이 은은히 물들고 살짝 떠오른다(JS가 만드는 단추라 전역 스타일) */
+    .gl-card { transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease, border-color .25s ease; }
+    .gl-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    @media (hover: hover) {
+      .gl-card:hover:not([data-locked="1"]):not([data-sel="1"]):not([data-flash="1"]) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px -12px rgba(15, 23, 42, .4);
+        border-color: var(--accent) !important;
+        background: var(--bg) !important;
+        background: color-mix(in srgb, var(--accent) 9%, var(--bg)) !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gl-card { transition: none; }
+      .gl-card:hover { transform: none !important; }
+    }
+  </style>
 
   <!-- 전체 용어 목록 -->
   <h2>전체 용어 목록</h2>
