@@ -197,14 +197,86 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
     }
   </style>
 
-  <!-- 전체 용어 목록 -->
+  <!-- 전체 용어 목록: 낱말만 보이고, 누르면 뜻이 펼쳐진다 -->
   <h2>전체 용어 목록</h2>
-  <dl>
+  <div class="gl-tools no-print">
+    <p class="gl-hint">낱말을 누르면 뜻이 나와요.</p>
+    <button type="button" id="gl-toggle-all" class="gl-all" aria-pressed="false">모두 펼치기</button>
+  </div>
+  <div class="gl-list" id="gl-list">
     {terms.map((t) => (
-      <div id={t.data.term} style="margin:1rem 0;padding-bottom:1rem;border-bottom:1px solid var(--border)">
-        <dt style="font-weight:700">{t.data.term}</dt>
-        <dd style="margin:.3rem 0 0">{t.data.short}</dd>
-      </div>
+      <details class="gl-item" id={t.data.term}>
+        <summary>{t.data.term}</summary>
+        <p>{t.data.short}</p>
+      </details>
     ))}
-  </dl>
+  </div>
+
+  <style>
+    .gl-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; margin: 0 0 1rem; }
+    .gl-hint { margin: 0; color: var(--muted); }
+    .gl-all {
+      min-height: 48px; padding: .5rem 1.3rem; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer;
+      border: 2px solid var(--border); background: var(--bg); color: var(--fg);
+      transition: background-color .25s ease, border-color .25s ease;
+    }
+    .gl-all:focus-visible, .gl-item summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .gl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .8rem; align-items: start; word-break: keep-all; overflow-wrap: break-word; }
+    .gl-item {
+      border: 1px solid var(--border); border-radius: 12px; background: var(--card);
+      transition: background-color .28s ease, border-color .28s ease, box-shadow .28s ease;
+    }
+    .gl-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+      min-height: 56px; padding: .6rem 1rem; font-weight: 700; font-size: 1.1rem; line-height: 1.4;
+      cursor: pointer; list-style: none; border-radius: 12px;
+    }
+    .gl-item summary::-webkit-details-marker { display: none; }
+    .gl-item summary::after { content: "+"; flex: none; font-size: 1.4rem; line-height: 1; color: var(--accent); font-weight: 800; }
+    .gl-item[open] { border-color: var(--accent); }
+    .gl-item[open] summary::after { content: "−"; }
+    .gl-item p { margin: 0; padding: 0 1rem 1rem; line-height: 1.75; }
+    .gl-item:target { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+    @media (hover: hover) {
+      .gl-item:hover {
+        border-color: var(--accent);
+        background: var(--bg);
+        background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+        box-shadow: 0 8px 18px -12px rgba(15, 23, 42, .4);
+      }
+      .gl-all:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .gl-item, .gl-all { transition: none; } }
+  </style>
+
+  <script is:inline>
+    (function () {
+      var list = document.getElementById("gl-list");
+      var btn = document.getElementById("gl-toggle-all");
+      if (!list || !btn) return;
+      var items = Array.prototype.slice.call(list.querySelectorAll("details"));
+      function sync() {
+        var all = items.every(function (d) { return d.open; });
+        btn.textContent = all ? "모두 접기" : "모두 펼치기";
+        btn.setAttribute("aria-pressed", all ? "true" : "false");
+      }
+      btn.addEventListener("click", function () {
+        var open = !items.every(function (d) { return d.open; });
+        items.forEach(function (d) { d.open = open; });
+        sync();
+      });
+      items.forEach(function (d) { d.addEventListener("toggle", sync); });
+      // 주소에 낱말(#결사의-자유 등)이 있으면 그 낱말을 펼친다
+      function openFromHash() {
+        var id = decodeURIComponent(location.hash.slice(1));
+        if (!id) return;
+        var el = document.getElementById(id);
+        if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "center" }); }
+      }
+      openFromHash();
+      window.addEventListener("hashchange", openFromHash);
+      // 인쇄할 때는 뜻이 모두 보이게 한다
+      window.addEventListener("beforeprint", function () { items.forEach(function (d) { d.open = true; }); });
+    })();
+  </script>
 </BaseLayout>
