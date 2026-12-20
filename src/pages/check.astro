@@ -12,14 +12,26 @@ const base = import.meta.env.BASE_URL;
     <p style="margin:0;font-size:.95rem"><b>선생님께</b> — 이 페이지는 수업 마무리 5~10분 자기 점검용입니다. 인쇄용 형성평가지는 <a href={`${base}teachers`}>교사 자료</a>의 '평가지' 항목에, 놀이형 문제는 <a href={`${base}quiz`}>놀이·퀴즈</a>에 있습니다. 독일 연방정치교육원(bpb) HanisauLand의 'Grundrechte interaktiv'를 한국 헌법에 맞게 재구성했습니다.</p>
   </section>
 
-  <style>
+  <style is:global>
     .cx-set { border: 2px solid var(--border); border-radius: 14px; padding: 1.1rem 1.3rem; margin: 1.1rem 0; }
     .cx-set h2 { margin: 0 0 .2rem; font-size: 1.25rem; color: var(--accent); }
     .cx-sub { color: var(--muted); font-size: .92rem; margin: 0 0 .8rem; }
     .cx-q { font-size: 1.08rem; line-height: 1.7; margin: .6rem 0 .8rem; font-weight: 600; }
     .cx-opts { display: flex; flex-wrap: wrap; gap: .5rem; }
-    .cx-opt { border: 2px solid var(--border); background: var(--bg); color: var(--fg); border-radius: 999px; padding: .5rem 1.1rem; font-size: 1rem; cursor: pointer; font-weight: 600; }
-    .cx-opt:hover { border-color: var(--accent); }
+    .cx-opt {
+      border: 2px solid var(--border); background: var(--bg); color: var(--fg); border-radius: 999px;
+      min-height: 48px; padding: .6rem 1.4rem; font: inherit; font-size: 1.2rem; font-weight: 600; line-height: 1.4; cursor: pointer;
+      transition: transform .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .cx-opt:focus-visible, .cx-next:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    @media (hover: hover) {
+      .cx-opt:hover:not(:disabled) {
+        border-color: var(--accent); transform: scale(1.06);
+        background: var(--bg); background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+        box-shadow: 0 6px 14px -8px rgba(15, 23, 42, .45);
+      }
+      .cx-next:hover { transform: scale(1.06); box-shadow: 0 6px 14px -8px rgba(15, 23, 42, .5); }
+    }
     .cx-opt.right { background: #16a34a; border-color: #16a34a; color: #fff; }
     .cx-opt.wrong { background: #dc2626; border-color: #dc2626; color: #fff; }
     .cx-opt:disabled { cursor: default; opacity: .85; }
@@ -27,7 +39,7 @@ const base = import.meta.env.BASE_URL;
     .cx-fb.show { display: block; }
     .cx-fb.ok { background: rgba(22,163,74,.12); border: 1px solid #16a34a; }
     .cx-fb.no { background: rgba(220,38,38,.10); border: 1px solid #dc2626; }
-    .cx-next { margin-top: .8rem; border: none; border-radius: 999px; padding: .5rem 1.2rem; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; display: none; }
+    .cx-next { margin-top: .8rem; border: none; border-radius: 999px; min-height: 48px; padding: .6rem 1.5rem; font: inherit; font-size: 1.15rem; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; display: none; transition: transform .2s ease, box-shadow .2s ease; }
     .cx-next.show { display: inline-block; }
     .cx-done { font-size: 1.02rem; line-height: 1.8; }
     .cx-bar { height: 8px; background: var(--card); border-radius: 999px; overflow: hidden; margin: .4rem 0 .6rem; }
@@ -35,6 +47,10 @@ const base = import.meta.env.BASE_URL;
     .cx-summary { border: 2px solid var(--accent); border-radius: 14px; padding: 1.2rem 1.4rem; margin: 1.4rem 0; display: none; }
     .cx-summary.show { display: block; }
     .cx-summary h2 { margin: 0 0 .5rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .cx-opt, .cx-next { transition: none; }
+      .cx-opt:hover:not(:disabled), .cx-next:hover { transform: none; }
+    }
   </style>
 
   <script is:inline>
