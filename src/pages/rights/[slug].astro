@@ -24,11 +24,11 @@ const base = import.meta.env.BASE_URL;
 const comics = await getCollection("comics");
 const comic = comics.find((c) => c.data.order === entry.data.article);
 // 소제목만 카드로 보이고, 누르면 아래에 내용이 펼쳐진다. 내용은 그대로이고 있는 것만 카드로 만든다.
-const infoItems: Array<{ key: string; icon: string; title: string; hint: string; text?: string; list?: string[] }> = [];
-if (entry.data.cases) infoItems.push({ key: "cases", icon: "🏠", title: "실생활 이야기", hint: "생활 속 사례", text: entry.data.cases });
-if (entry.data.protectors) infoItems.push({ key: "protectors", icon: "🛡️", title: "누가 지켜주나요?", hint: "지켜 주는 기관", text: entry.data.protectors });
-if (entry.data.history) infoItems.push({ key: "history", icon: "📜", title: "어떻게 생겨났나요?", hint: "권리의 역사", text: entry.data.history });
-if (entry.data.questions.length > 0) infoItems.push({ key: "questions", icon: "💭", title: "생각해 볼 질문", hint: "함께 생각해요", list: entry.data.questions });
+const infoItems: Array<{ key: string; icon: string; img: string; title: string; hint: string; text?: string; list?: string[] }> = [];
+if (entry.data.cases) infoItems.push({ key: "cases", img: "info-cases", icon: "🏠", title: "실생활 이야기", hint: "생활 속 사례", text: entry.data.cases });
+if (entry.data.protectors) infoItems.push({ key: "protectors", img: "info-protectors", icon: "🛡️", title: "누가 지켜주나요?", hint: "지켜 주는 기관", text: entry.data.protectors });
+if (entry.data.history) infoItems.push({ key: "history", img: "info-history", icon: "📜", title: "어떻게 생겨났나요?", hint: "권리의 역사", text: entry.data.history });
+if (entry.data.questions.length > 0) infoItems.push({ key: "questions", img: "info-questions", icon: "💭", title: "생각해 볼 질문", hint: "함께 생각해요", list: entry.data.questions });
 ---
 <BaseLayout title={`${entry.data.title} | 우리 헌법 기본권`}>
   <Sidebar slot="sidebar" currentId={entry.id} />

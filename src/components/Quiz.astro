@@ -3,22 +3,69 @@ const { questions = [], article } = Astro.props;
 ---
 {questions.map((q: any) => (
   <div
+    class="quiz-card"
     data-quiz
     data-quiz-article={article}
     data-quiz-q={q.question}
     data-answer={q.answer}
     data-explanation={q.explanation}
-    style="border-left:4px solid var(--accent);background:var(--card);border-radius:6px;padding:.75rem 1rem;margin:1rem 0"
   >
-    <p style="font-weight:600;margin:.2rem 0">❓ {q.question}</p>
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <p class="quiz-q">❓ {q.question}</p>
+    <div class="quiz-opts">
       {q.options.map((opt: string, i: number) => (
-        <button
-          data-quiz-option={i}
-          style="padding:.4rem .8rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer"
-        >{opt}</button>
+        <button type="button" class="quiz-opt" data-quiz-option={i}>{opt}</button>
       ))}
     </div>
     <p data-quiz-result hidden style="margin:.5rem 0 0;font-weight:600"></p>
   </div>
 ))}
+
+<style>
+  .quiz-card {
+    border-left: 4px solid var(--accent);
+    background: var(--card);
+    border-radius: 6px;
+    padding: .75rem 1rem;
+    margin: 1rem 0;
+    transition: background-color .28s ease, box-shadow .28s ease, transform .28s ease;
+  }
+  .quiz-q { font-weight: 600; margin: .2rem 0; word-break: keep-all; overflow-wrap: break-word; }
+  .quiz-opts { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .quiz-opt {
+    min-height: 48px;
+    padding: .4rem 1rem;
+    font: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .quiz-opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .quiz-opt:focus-visible {
+    border-color: var(--accent);
+    background: var(--bg);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  }
+
+  /* 마우스를 대면 바탕이 은은히 물든다(글자색은 그대로라 읽기 쉽다) */
+  @media (hover: hover) {
+    .quiz-card:hover {
+      background: var(--card);
+      background: color-mix(in srgb, var(--accent) 6%, var(--card));
+      box-shadow: 0 6px 16px rgba(15, 23, 42, .08);
+      transform: translateY(-1px);
+    }
+    .quiz-opt:hover {
+      border-color: var(--accent);
+      background: var(--bg);
+      background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+      box-shadow: 0 3px 10px rgba(15, 23, 42, .10);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quiz-card, .quiz-opt { transition: none; }
+    .quiz-card:hover { transform: none; }
+  }
+</style>
