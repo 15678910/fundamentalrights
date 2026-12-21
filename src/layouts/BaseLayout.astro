@@ -29,7 +29,7 @@ const hasSidebar = Astro.slots.has("sidebar");
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   </head>
-  <body>
+  <body data-pagefind-ignore={noindex ? "all" : undefined}>
     <a href="#main" class="skip-link">본문 바로가기</a>
     <header class="site-header no-print">
       <div class="header-inner">

@@ -1,0 +1,14 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ThinkSteps from "../../components/ThinkSteps.astro";
+import { thinkTopics } from "../../data/thinking";
+import type { ThinkTopic } from "../../lib/think";
+
+export function getStaticPaths() {
+  return thinkTopics.map((topic) => ({ params: { slug: topic.slug }, props: { topic } }));
+}
+const { topic } = Astro.props as { topic: ThinkTopic };
+---
+<BaseLayout title={`${topic.title} | 생각의 세 걸음`} noindex>
+  <ThinkSteps topic={topic} />
+</BaseLayout>
