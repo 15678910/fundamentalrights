@@ -1,0 +1,20 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { thinkTopics } from "../../data/thinking";
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title="생각의 세 걸음 | 기본권" noindex>
+  <h1>생각의 세 걸음</h1>
+  <p style="color:var(--muted)">혼자 생각하고, 되물음에 답하고, 함께 이야기해요. 정해진 답은 없어요. (시험판)</p>
+  <ul class="think-index">
+    {thinkTopics.map((t) => (
+      <li><a class="lift" href={`${base}think/${t.slug}`}><b>{t.title}</b><span>{t.summary}</span></a></li>
+    ))}
+  </ul>
+</BaseLayout>
+
+<style>
+  .think-index { list-style: none; padding: 0; display: grid; gap: 1rem; max-width: 46rem; word-break: keep-all; overflow-wrap: break-word; }
+  .think-index a { display: block; min-height: 48px; padding: 1rem 1.2rem; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--fg); text-decoration: none; }
+  .think-index span { display: block; color: var(--muted); }
+</style>

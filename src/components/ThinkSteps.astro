@@ -1,0 +1,309 @@
+---
+// 생각의 세 걸음: 혼자 생각하기 → 산파 질문 → 함께 이야기하기.
+// 답과 점수는 없다. 적은 글은 이 기기(localStorage)에만 남는다.
+import { ANSWERS, type ThinkTopic } from "../lib/think";
+interface Props { topic: ThinkTopic }
+const { topic } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const ids = topic.choices.map((c) => c.id);
+---
+<article class="think" data-slug={topic.slug} data-ids={JSON.stringify(ids)}>
+  <h1 tabindex="-1">{topic.title}</h1>
+  {topic.notice && <p class="t-notice">{topic.notice}</p>}
+  <noscript><p class="t-notice">이 활동은 자바스크립트를 켜야 이어집니다.</p></noscript>
+  <p class="t-saved" data-saved hidden>
+    이 기기에 지난번에 적은 내용이 있어요. <button type="button" class="t-btn" data-reset>지우고 처음부터</button>
+  </p>
+
+  <p class="t-hint" data-status role="status"></p>
+
+  <section class="t-card">
+    <h2>상황</h2>
+    {topic.situation.map((p) => <p>{p}</p>)}
+    {topic.words && (
+      <div>
+        <h3>낱말 풀이</h3>
+        <dl>{topic.words.map((w) => <><dt>{w.term}</dt><dd>{w.meaning}</dd></>)}</dl>
+      </div>
+    )}
+    {topic.facts && (
+      <div class="t-facts">
+        <h3>확인된 일 <small>({topic.facts.asOf} 기준)</small></h3>
+        <ul>
+          {topic.facts.items.map((f) => (
+            <li>{f.text} <a class="t-link" href={f.source.url} target="_blank" rel="noopener noreferrer">출처: {f.source.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </section>
+
+  <section class="t-card" data-step="1">
+    <h2 tabindex="-1">첫째 걸음 · 혼자 생각하기</h2>
+    <p>정해진 답은 없어요. 다른 사람 생각을 보기 전에, 내 생각을 먼저 정해 봐요.</p>
+    <fieldset>
+      <legend>내 생각은?</legend>
+      {topic.choices.map((c) => (
+        <label class="t-opt"><input type="radio" name="start" value={c.id} /><span>{c.label}</span></label>
+      ))}
+    </fieldset>
+    <label class="t-field">왜 그렇게 생각했나요? 한 줄이면 돼요.<textarea data-key="why" rows="2" maxlength="300"></textarea></label>
+    <button type="button" class="t-btn t-next" data-next="2">다음 걸음으로</button>
+    <p class="t-hint" data-hint role="status"></p>
+  </section>
+
+  <section class="t-card" data-step="2" hidden>
+    <h2 tabindex="-1">둘째 걸음 · 산파 질문</h2>
+    <p>답을 알려 주지 않고 되물어요. 소크라테스는 이렇게 묻는 일을 아이를 받는 <b>산파</b>에 빗댔어요.</p>
+    <p class="t-mine">처음에 고른 생각: <b data-echo="start"></b></p>
+    {topic.choices.map((c) => (
+      <div data-for={c.id} hidden>
+        <label class="t-field"><span class="t-q">{c.q1}</span><textarea data-key="q1" rows="2" maxlength="300"></textarea></label>
+        <fieldset>
+          <legend class="t-q">{c.q2}</legend>
+          {ANSWERS.map((a) => (
+            <label class="t-opt"><input type="radio" name={`a2-${c.id}`} value={a.id} data-a2 /><span>{a.label}</span></label>
+          ))}
+        </fieldset>
+        {ANSWERS.map((a) => (
+          <label class="t-field" data-q3={a.id} hidden><span class="t-q">{c.q3[a.id]}</span><textarea data-key="q3" rows="2" maxlength="300"></textarea></label>
+        ))}
+      </div>
+    ))}
+    <button type="button" class="t-btn t-next" data-next="3">다음 걸음으로</button>
+    <p class="t-hint" data-hint role="status"></p>
+  </section>
+
+  <section class="t-card" data-step="3" hidden>
+    <h2 tabindex="-1">생각을 흔들어 보기</h2>
+    {topic.newFact && <p class="t-fact">{topic.newFact}</p>}
+    {topic.sidesNote && <p>{topic.sidesNote}</p>}
+    {topic.sides && (
+      <div class="t-sides">
+        {topic.sides.map((s) => (
+          <div>
+            <h3>{s.label}</h3>
+            <ol>{s.points.map((p) => <li>{p}</li>)}</ol>
+            <p class="t-src">{s.sources.map((x) => <a class="t-link" href={x.url} target="_blank" rel="noopener noreferrer">출처: {x.label}</a>)}</p>
+          </div>
+        ))}
+      </div>
+    )}
+    {topic.otherView && (
+      <p class="t-fact">{topic.otherView.text} <a class="t-link" href={topic.otherView.source.url} target="_blank" rel="noopener noreferrer">출처: {topic.otherView.source.label}</a></p>
+    )}
+    <h3>다른 생각을 고른 사람은 이렇게 말할 수 있어요 <small>(예시)</small></h3>
+    {topic.choices.map((c) => (
+      <p class="t-example" data-example={c.id}><b>{c.label}:</b> “{c.example}”</p>
+    ))}
+    {topic.history && (
+      <div class="t-history">
+        <h3>역사에서 배우기</h3>
+        {topic.historyNote && <p>{topic.historyNote}</p>}
+        {topic.history.map((h) => (
+          <div class="t-event">
+            <h4>{h.year} · {h.title}</h4>
+            <p>{h.text}</p>
+            <p class="t-q">{h.question}</p>
+            <p><a class="t-link" href={h.source.url} target="_blank" rel="noopener noreferrer">출처: {h.source.label}</a></p>
+          </div>
+        ))}
+      </div>
+    )}
+    <label class="t-field"><span class="t-q">{topic.reflectQuestion}</span><textarea data-key="q4" rows="3" maxlength="500"></textarea></label>
+    <h3>헌법과 만나기</h3>
+    {topic.constitution.quotes.map((q) => <blockquote><b>{q.label}</b><br />{q.text}</blockquote>)}
+    <p>{topic.constitution.note}</p>
+    <p class="t-links">{topic.constitution.links.map((l) => <a class="t-link" href={`${base}${l.href}`}>{l.label}</a>)}</p>
+    <button type="button" class="t-btn t-next" data-next="4">다음 걸음으로</button>
+  </section>
+
+  <section class="t-card" data-step="4" hidden>
+    <h2 tabindex="-1">셋째 걸음 · 함께 이야기하기</h2>
+    <p>짝, 가족, 교실 친구와 해 봐요.</p>
+    <ol>
+      <li>내 생각을 말해요.</li>
+      <li>듣는 사람은 “네 말은 ~라는 거지?” 하고 확인해요.</li>
+      <li>자리를 바꿔 <b>반대편 생각을 대신</b> 말해 봐요.</li>
+      <li>둘 다 고개를 끄덕일 수 있는 문장 하나를 함께 만들어요.</li>
+    </ol>
+    <label class="t-field">{topic.agreeLabel}<textarea data-key="agree" rows="2" maxlength="300"></textarea></label>
+    <button type="button" class="t-btn t-next" data-next="5">마무리하기</button>
+  </section>
+
+  <section class="t-card" data-step="5" hidden>
+    <h2 tabindex="-1">마무리 · 처음 생각과 지금 생각</h2>
+    <div class="t-sides">
+      <div>
+        <h3>처음 생각</h3>
+        <p><b data-echo="start"></b></p>
+        <p data-echo="why"></p>
+      </div>
+      <div>
+        <h3>지금 생각</h3>
+        <fieldset>
+          <legend class="sr-only">지금 생각 고르기</legend>
+          {topic.choices.map((c) => (
+            <label class="t-opt"><input type="radio" name="now" value={c.id} /><span>{c.label}</span></label>
+          ))}
+        </fieldset>
+        <label class="t-field">지금은 왜 그렇게 생각하나요?<textarea data-key="nowWhy" rows="2" maxlength="300"></textarea></label>
+      </div>
+    </div>
+    <p class="t-fact">바뀌어도, 그대로여도 좋아요. 왜 그런지 말할 수 있으면 돼요.</p>
+    <button type="button" class="t-btn" data-reset>내 기록 지우고 처음부터</button>
+  </section>
+
+  {topic.help && <p class="t-help">{topic.help}</p>}
+  <p class="t-privacy">적은 내용은 이 기기에만 저장되고 어디에도 보내지 않아요.</p>
+</article>
+
+<style>
+  .think { max-width: 46rem; word-break: keep-all; overflow-wrap: break-word; }
+  .t-card { border: 1px solid var(--border); border-radius: 16px; background: var(--card); padding: 1.2rem; margin: 1.6rem 0; }
+  .t-card h2 { margin-top: 0; }
+  .t-notice, .t-saved, .t-fact { border-left: 5px solid var(--accent); padding: 0.7rem 1rem; background: var(--bg); }
+  fieldset { border: 0; padding: 0; margin: 1rem 0; min-width: 0; }
+  legend { font-weight: 700; margin-bottom: 0.5rem; padding: 0; }
+  .t-opt { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.5rem 1rem; margin: 0.4rem 0; border: 2px solid var(--border); border-radius: 999px; background: var(--bg); cursor: pointer; }
+  .t-opt input { width: 1.2rem; height: 1.2rem; flex: none; }
+  .t-opt:has(input:checked) { border-color: var(--accent); font-weight: 700; }
+  .t-opt:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .t-field { display: block; margin: 1rem 0; }
+  .t-q { display: block; font-weight: 700; }
+  textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 0.4rem; padding: 0.7rem; font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--border); border-radius: 10px; }
+  .t-btn { min-height: 48px; padding: 0.5rem 1.4rem; font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--accent); border-radius: 999px; cursor: pointer; }
+  .t-next { font-weight: 700; }
+  .t-hint { color: var(--muted); }
+  .t-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+  .t-sides > div { border: 1px solid var(--border); border-radius: 12px; padding: 0 1rem; background: var(--bg); min-width: 0; }
+  .t-src { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .t-event { border-top: 1px solid var(--border); padding-top: 0.6rem; }
+  .t-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+  blockquote { margin: 0.8rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--border); }
+  .t-privacy, .t-help { color: var(--muted); }
+  a { overflow-wrap: anywhere; }
+  .t-link { display: inline-flex; align-items: center; min-height: 48px; }
+  h3 small { font-size: 1rem; }
+  dt { font-weight: 700; }
+  dd { margin: 0 0 0.6rem; }
+</style>
+
+<script>
+  import { parseRecord, type ThinkRecord } from "../lib/think";
+
+  const root = document.querySelector<HTMLElement>(".think");
+  if (root) {
+    const key = `think:${root.dataset.slug}`;
+    const ids: string[] = JSON.parse(root.dataset.ids ?? "[]");
+    const $$ = <T extends Element>(sel: string, from: ParentNode = root) => Array.from(from.querySelectorAll<T>(sel));
+
+    // 저장은 있으면 좋은 기능이다. 저장소를 못 쓰는 환경에서도 화면은 그대로 동작해야 한다.
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(key); } catch { /* 저장소 사용 불가 */ }
+    let record: ThinkRecord = parseRecord(raw, ids);
+    const save = () => { try { localStorage.setItem(key, JSON.stringify(record)); } catch { /* 저장소 사용 불가 */ } };
+
+    const labelOf = (id?: string) =>
+      id ? root.querySelector(`input[name="start"][value="${id}"]`)?.nextElementSibling?.textContent ?? "" : "";
+
+    const render = () => {
+      const step = Math.max(1, record.step ?? 1);
+      $$<HTMLElement>("[data-step]").forEach((s) => { s.hidden = Number(s.dataset.step) > step; });
+      $$<HTMLElement>("[data-for]").forEach((box) => {
+        const mine = box.dataset.for === record.start;
+        box.hidden = !mine;
+        if (mine) $$<HTMLElement>("[data-q3]", box).forEach((f) => { f.hidden = f.dataset.q3 !== record.a2; });
+      });
+      $$<HTMLElement>("[data-example]").forEach((p) => { p.hidden = p.dataset.example === record.start; });
+      $$<HTMLElement>('[data-echo="start"]').forEach((el) => { el.textContent = labelOf(record.start); });
+      $$<HTMLElement>('[data-echo="why"]').forEach((el) => { el.textContent = record.why ?? ""; });
+    };
+
+    // 저장된 기록을 칸에 채운다. 사용자가 쓴 글은 value/textContent 로만 넣는다.
+    const fill = () => {
+      $$<HTMLTextAreaElement>("textarea[data-key]").forEach((t) => {
+        const box = t.closest<HTMLElement>("[data-for]");
+        const field = t.closest<HTMLElement>("[data-q3]");
+        const otherChoice = box && box.dataset.for !== record.start;
+        const otherAnswer = field && field.dataset.q3 !== record.a2;
+        t.value = otherChoice || otherAnswer ? "" : (record[t.dataset.key as "why"] ?? "");
+      });
+      $$<HTMLInputElement>('input[type="radio"]').forEach((r) => {
+        if (r.name === "start") r.checked = r.value === record.start;
+        else if (r.name === "now") r.checked = r.value === record.now;
+        else r.checked = r.name === `a2-${record.start}` && r.value === record.a2;
+      });
+    };
+
+    root.addEventListener("input", (e) => {
+      const t = e.target;
+      if (t instanceof HTMLTextAreaElement && t.dataset.key) {
+        record[t.dataset.key as "why"] = t.value;
+        save();
+        if (t.dataset.key === "why") render();
+      }
+    });
+
+    root.addEventListener("change", (e) => {
+      const r = e.target;
+      if (!(r instanceof HTMLInputElement) || r.type !== "radio") return;
+      if (r.name === "start" && record.start !== r.value) {
+        // 처음 생각을 바꾸면 이전 선택에 딸린 답은 버리고 둘째 걸음부터 다시 연다.
+        // 함께 쓴 글(q4·agree·now)은 남긴다. 화살표 키로 고를 때 글이 사라지면 안 된다.
+        record = { ...record, start: r.value, step: Math.min(record.step ?? 1, 2) };
+        delete record.q1;
+        delete record.a2;
+        delete record.q3;
+        fill();
+      } else if (r.name === "now") {
+        record.now = r.value;
+      } else if (r.hasAttribute("data-a2") && record.a2 !== r.value) {
+        record.a2 = r.value as ThinkRecord["a2"];
+        delete record.q3;
+        fill();
+      }
+      $$<HTMLElement>("[data-hint]").forEach((h) => { h.textContent = ""; });
+      save();
+      render();
+    });
+
+    root.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+      if (!btn) return;
+      if (btn.hasAttribute("data-reset")) {
+        try { localStorage.removeItem(key); } catch { /* 저장소 사용 불가 */ }
+        record = {};
+        fill();
+        render();
+        const saved = root.querySelector<HTMLElement>("[data-saved]");
+        if (saved) saved.hidden = true;
+        $$<HTMLElement>("[data-hint]").forEach((h) => { h.textContent = ""; });
+        const status = root.querySelector<HTMLElement>("[data-status]");
+        if (status) status.textContent = "기록을 지웠어요. 처음부터 해 볼 수 있어요.";
+        root.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0 });
+        return;
+      }
+      const next = Number(btn.dataset.next);
+      if (!next) return;
+      const hint = btn.parentElement?.querySelector<HTMLElement>("[data-hint]");
+      const missing = next === 2 && !record.start ? "먼저 내 생각을 하나 골라 주세요. ‘모르겠어’도 괜찮아요."
+        : next === 3 && !record.a2 ? "‘네 / 아니요 / 모르겠어요’ 가운데 하나를 골라 주세요." : "";
+      if (hint) hint.textContent = missing;
+      if (missing) return;
+      record.step = Math.max(record.step ?? 1, next);
+      save();
+      render();
+      const section = root.querySelector<HTMLElement>(`[data-step="${next}"]`);
+      section?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      section?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    });
+
+    fill();
+    render();
+    const saved = root.querySelector<HTMLElement>("[data-saved]");
+    if (saved) saved.hidden = Object.keys(record).length === 0;
+  }
+</script>
