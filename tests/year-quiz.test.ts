@@ -29,6 +29,16 @@ describe("연말 결산 퀴즈 문제", () => {
       }
     });
 
+    it(`${quiz.year}: 특별 문제가 있으면 정답·해설·출처가 있다`, () => {
+      const bonus = quiz.bonus;
+      if (!bonus) return;
+      expect(new Set(bonus.options).size).toBe(bonus.options.length);
+      expect(bonus.options[bonus.answer]).toBeTruthy();
+      expect(bonus.points.length).toBeGreaterThan(0);
+      expect(bonus.sources.length).toBeGreaterThan(0);
+      for (const source of bonus.sources) expect(source.url).toMatch(/^https:\/\//);
+    });
+
     it(`${quiz.year}: 정답이 한 번호에 몰리지 않는다`, () => {
       const counts = new Map<number, number>();
       for (const i of quiz.items) counts.set(i.answer, (counts.get(i.answer) ?? 0) + 1);
