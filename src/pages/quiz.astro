@@ -3,7 +3,9 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HomeSidebar from "../components/HomeSidebar.astro";
 import { CATEGORIES } from "../lib/categories";
+import { yearQuizzes } from "../data/year-quiz";
 
+const latestYear = Math.max(...yearQuizzes.map((q) => q.year));
 const rights = await getCollection("rights");
 const pool = rights.flatMap((r) =>
   (r.data.quiz ?? []).map((q) => {
@@ -30,6 +32,11 @@ const dataJson = JSON.stringify(pool);
   <HomeSidebar slot="sidebar" current="quiz" />
   <h1>놀이·퀴즈</h1>
   <p style="color:var(--muted);margin-top:-.2rem">헌법 기본권 퀴즈로 즐겁게 확인해 봐요.</p>
+  <p style="max-width:640px;margin:0 auto 1.2rem">
+    <a href={`${base}year-quiz/${latestYear}`} style="display:flex;align-items:center;justify-content:center;min-height:48px;padding:.6rem 1rem;border:2px solid var(--accent);border-radius:12px;font-weight:700;text-align:center;word-break:keep-all;overflow-wrap:break-word">
+      📰 {latestYear}년 기본권 연말 결산 퀴즈 풀기 →
+    </a>
+  </p>
 
   <script type="application/json" id="quiz-data" set:html={dataJson}></script>
 
