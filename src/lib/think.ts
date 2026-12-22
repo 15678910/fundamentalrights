@@ -29,6 +29,7 @@ export interface ThinkTopic {
   historyNote?: string;
   words?: { term: string; meaning: string }[];  // 어려운 낱말 풀이
   sidesNote?: string;
+  duties?: { title: string; intro: string; items: { text: string; article: string }[]; note: string; source: Source };  // 그 자리가 맡은 일(사람이 아니라 자리 설명)
   otherView?: { text: string; source: Source };   // 두 쪽 어느 하나가 아닌 의견
   history?: { year: string; title: string; text: string; question: string; source: Source }[];
   reflectQuestion: string;

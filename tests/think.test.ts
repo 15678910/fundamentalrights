@@ -24,8 +24,16 @@ describe("생각의 세 걸음 주제 문장", () => {
         ...(topic.facts?.items ?? []).map((f) => f.source.url),
         ...(topic.history ?? []).map((h) => h.source.url),
         ...(topic.sides ?? []).flatMap((s) => s.sources.map((x) => x.url)),
+        ...(topic.duties ? [topic.duties.source.url] : []),
       ];
       for (const u of urls) expect(u).toMatch(/^https:\/\//);
+    });
+
+    it(`${topic.slug}: 맡은 일에는 모두 헌법 조문이 붙어 있다`, () => {
+      for (const d of topic.duties?.items ?? []) {
+        expect(d.text).toBeTruthy();
+        expect(d.article).toMatch(/^제\d+조( [①-⑩])?$/);
+      }
     });
 
     it(`${topic.slug}: 양쪽 이유는 같은 수다`, () => {
