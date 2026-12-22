@@ -26,6 +26,16 @@ const ids = topic.choices.map((c) => c.id);
         <dl>{topic.words.map((w) => <><dt>{w.term}</dt><dd>{w.meaning}</dd></>)}</dl>
       </div>
     )}
+    {topic.duties && (
+      <div class="t-duties">
+        <h3>{topic.duties.title}</h3>
+        <p>{topic.duties.intro}</p>
+        <ul>
+          {topic.duties.items.map((d) => <li>{d.text} <small>(헌법 {d.article})</small></li>)}
+        </ul>
+        <p>{topic.duties.note} <a class="t-link" href={topic.duties.source.url} target="_blank" rel="noopener noreferrer">출처: {topic.duties.source.label}</a></p>
+      </div>
+    )}
     {topic.facts && (
       <div class="t-facts">
         <h3>확인된 일 <small>({topic.facts.asOf} 기준)</small></h3>
