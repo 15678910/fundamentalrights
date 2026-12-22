@@ -29,6 +29,15 @@ const { questions = [], article } = Astro.props;
     margin: 1rem 0;
     transition: background-color .28s ease, box-shadow .28s ease, transform .28s ease;
   }
+  /* 뒤집기: 카드가 옆으로 서는 가운데 순간(50%)에 quiz-client.js가 정답과 해설을 보여 준다.
+     원근 거리는 화면이 넓을수록 늘려, 뒤집는 동안 화면이 옆으로 넘치지 않게 한다 */
+  .quiz-card.quiz-flip { animation: quiz-flip .44s; }
+  @keyframes quiz-flip {
+    0% { transform: perspective(max(900px, 230vw)) rotateY(0); animation-timing-function: ease-in; }
+    50% { transform: perspective(max(900px, 230vw)) rotateY(90deg); animation-timing-function: step-end; }
+    50.01% { transform: perspective(max(900px, 230vw)) rotateY(-90deg); animation-timing-function: ease-out; }
+    100% { transform: perspective(max(900px, 230vw)) rotateY(0); }
+  }
   .quiz-q { font-weight: 600; margin: .2rem 0; word-break: keep-all; overflow-wrap: break-word; }
   .quiz-opts { display: flex; gap: .5rem; flex-wrap: wrap; }
   .quiz-opt {
@@ -67,5 +76,6 @@ const { questions = [], article } = Astro.props;
   @media (prefers-reduced-motion: reduce) {
     .quiz-card, .quiz-opt { transition: none; }
     .quiz-card:hover { transform: none; }
+    .quiz-card.quiz-flip { animation: none; }
   }
 </style>
