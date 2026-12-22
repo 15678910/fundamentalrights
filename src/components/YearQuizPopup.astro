@@ -1,0 +1,170 @@
+---
+// 메인 페이지의 퀴즈 카드. 누르면(처음 들어왔을 때는 저절로) 카드가 뒤집히며 커져 수준을 고르는 팝업이 된다.
+// 자바스크립트가 꺼져 있으면 카드는 퀴즈 페이지로 가는 보통 링크다.
+import { yearQuizzes, quizLevels, quizTitle } from "../data/year-quiz";
+
+const quiz = yearQuizzes.reduce((a, b) => (b.year > a.year ? b : a));
+const title = quizTitle(quiz.year);
+const quizUrl = `${import.meta.env.BASE_URL}year-quiz/${quiz.year}/`;
+---
+
+<div class="yqp">
+  <a class="yqp-card" id="yqp-card" href={quizUrl}>
+    <span class="yqp-kicker">올해의 기본권 소식</span>
+    <strong>{title}</strong>
+    <span>초등 · 중등 · 고등 · 일반, 내 수준에 맞게 풀어 봐요 →</span>
+  </a>
+
+  <dialog class="yqp-dialog" id="yqp-dialog" aria-labelledby="yqp-title">
+    <div class="yqp-flip" id="yqp-flip">
+      <div class="yqp-cover" aria-hidden="true">
+        <span class="yqp-kicker">올해의 기본권 소식</span>
+        <strong>{title}</strong>
+      </div>
+      <div class="yqp-panel">
+        <h2 id="yqp-title" tabindex="-1" autofocus>{title}</h2>
+        <p>어떤 수준으로 풀어 볼까요?</p>
+        <ul class="yqp-levels">
+          {quizLevels.map((level) => (
+            <li>
+              <a href={`${quizUrl}?level=${level.key}`}>
+                <strong>{level.name}</strong>
+                <span>{quiz.levels[level.key].length}문제 · {level.about}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="yqp-actions">
+          <button type="button" id="yqp-today">오늘 그만 보기</button>
+          <button type="button" id="yqp-close">닫기</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .yqp { margin-top: 2.5rem; perspective: 900px; word-break: keep-all; overflow-wrap: break-word; }
+  .yqp-card, .yqp-cover {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem;
+    text-align: center; line-height: 1.5; background: var(--brand); color: var(--brand-fg);
+    border: 2px solid var(--brand); border-radius: 18px;
+  }
+  .yqp-card { max-width: 34rem; margin: 0 auto; padding: 1.4rem 1.25rem; text-decoration: none; box-shadow: 0 14px 28px -18px rgba(15, 23, 42, .6); transition: transform .25s ease, box-shadow .25s ease; }
+  .yqp-card strong, .yqp-cover strong { font-size: 1.35rem; line-height: 1.4; }
+  .yqp-card:hover { transform: translateY(-4px) rotateX(5deg); box-shadow: 0 22px 34px -18px rgba(15, 23, 42, .7); }
+  .yqp-card:focus-visible, .yqp-dialog a:focus-visible, .yqp-dialog button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .yqp-kicker { font-weight: 800; }
+
+  .yqp-dialog {
+    width: min(92vw, 34rem); max-width: none; max-height: none; padding: 0; border: 0;
+    background: none; color: var(--fg); overflow: visible; perspective: 1200px;
+  }
+  .yqp-dialog:not([open]) { display: none; }
+  .yqp-dialog::backdrop { background: rgba(15, 23, 42, .6); }
+  .yqp-flip { position: relative; transform-style: preserve-3d; }
+  .yqp-cover, .yqp-panel { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .yqp-cover { position: absolute; inset: 0; padding: 1.25rem; transform: rotateY(180deg); pointer-events: none; }
+  .yqp-panel {
+    max-height: 88vh; max-height: 88dvh; overflow-y: auto; padding: 1.25rem 1.1rem;
+    transform: rotateY(0deg); background: var(--card); border: 2px solid var(--border); border-radius: 18px;
+  }
+  .yqp-panel p { margin: 0 0 .4rem; }
+  .yqp-panel h2 { margin: 0 0 .5rem; font-size: 1.4rem; line-height: 1.4; outline: none; }
+  .yqp-levels { list-style: none; margin: .8rem 0 1.1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .6rem; }
+  .yqp-levels li { margin: 0; }
+  .yqp-levels a {
+    display: flex; flex-direction: column; height: 100%; min-height: 48px; box-sizing: border-box; padding: .65rem 1rem; line-height: 1.5;
+    background: var(--bg); color: var(--fg); border: 2px solid var(--border); border-radius: 12px; text-decoration: none;
+  }
+  .yqp-levels a:hover { border-color: var(--accent); }
+  .yqp-levels strong { font-size: 1.15rem; }
+  .yqp-levels span { font-size: 1rem; color: var(--muted); }
+  .yqp-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; }
+  .yqp-actions button {
+    min-height: 48px; padding: .5rem 1.3rem; font: inherit; font-weight: 700; cursor: pointer;
+    background: var(--bg); color: var(--fg); border: 2px solid var(--border); border-radius: 999px;
+  }
+  .yqp-actions button:hover { border-color: var(--accent); }
+  :root[data-contrast="high"] .yqp-card, :root[data-contrast="high"] .yqp-cover { border-color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) {
+    .yqp-card { transition: none; }
+    .yqp-card:hover { transform: none; }
+  }
+</style>
+
+<script>
+  const card = document.getElementById("yqp-card") as HTMLAnchorElement;
+  const dialog = document.getElementById("yqp-dialog") as HTMLDialogElement;
+  const flip = document.getElementById("yqp-flip") as HTMLElement;
+  const SEEN = "yq-popup-seen"; // 이번 방문에 이미 저절로 열렸는지(탭을 닫으면 지워진다)
+  const HIDE = "yq-popup-hide"; // '오늘 그만 보기'를 누른 날짜
+
+  const now = new Date();
+  const today = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+
+  const canOpen = typeof dialog.showModal === "function";
+  let openedByCard = false;
+
+  function open(byCard: boolean) {
+    if (dialog.open) return;
+    openedByCard = byCard;
+    try {
+      sessionStorage.setItem(SEEN, "1");
+    } catch {}
+    const from = card.getBoundingClientRect();
+    dialog.showModal();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // 카드가 있던 자리와 크기에서 시작해, 뒤집히며 화면 가운데로 커진다.
+    const to = flip.getBoundingClientRect();
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    // 카드가 화면 밖에 있으면 화면 가장자리에서 시작해, 뒤집히는 모습이 보이게 한다.
+    const half = from.height / 2;
+    const fromY = Math.min(Math.max(from.top + half, half), innerHeight - half);
+    const dy = fromY - (to.top + to.height / 2);
+    const start = `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height}) rotateY(180deg)`;
+    flip.animate([{ transform: start }, { transform: "translate(0, 0) scale(1, 1) rotateY(0deg)" }], {
+      duration: 700,
+      easing: "cubic-bezier(.2, .7, .2, 1)",
+    });
+  }
+
+  card.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !canOpen) return; // 새 탭으로 열기와 옛 브라우저는 보통 링크 그대로 둔다
+    e.preventDefault();
+    open(true);
+  });
+  document.getElementById("yqp-close")!.addEventListener("click", () => dialog.close());
+  document.getElementById("yqp-today")!.addEventListener("click", () => {
+    try {
+      localStorage.setItem(HIDE, today);
+    } catch {}
+    dialog.close();
+  });
+  // 팝업 바깥(어두운 곳)을 누르면 닫힌다.
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  // 카드를 눌러 연 때만 카드로 돌아간다. 저절로 열린 때는 페이지 처음부터 읽을 수 있게 둔다.
+  dialog.addEventListener("close", () => {
+    if (openedByCard) card.focus({ preventScroll: true });
+  });
+  // 퀴즈로 갔다가 뒤로 돌아왔을 때 팝업이 화면을 다시 덮지 않게 한다.
+  addEventListener("pagehide", () => {
+    openedByCard = false;
+    if (dialog.open) dialog.close();
+  });
+
+  function autoOpen() {
+    if (!canOpen || dialog.open) return;
+    // 이미 다른 곳을 누르거나 입력하고 있으면 끼어들지 않는다.
+    if (document.activeElement && document.activeElement !== document.body) return;
+    try {
+      if (localStorage.getItem(HIDE) === today || sessionStorage.getItem(SEEN)) return;
+    } catch {
+      return; // 저장할 수 없으면 올 때마다 열리게 되므로 저절로 열지 않는다
+    }
+    open(false);
+  }
+  setTimeout(autoOpen, 600);
+</script>
