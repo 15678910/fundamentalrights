@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import DifficultyToggle from "../../components/DifficultyToggle.astro";
+import ReadAloud from "../../components/ReadAloud.astro";
 import OriginalText from "../../components/OriginalText.astro";
 import Quiz from "../../components/Quiz.astro";
 import ThinkFirst from "../../components/ThinkFirst.astro";
@@ -37,12 +38,14 @@ if (entry.data.questions.length > 0) infoItems.push({ key: "questions", img: "in
   </p>
   <div style="display:flex;gap:1rem;align-items:center;margin:.2rem 0">
     <Illustration name={`art-${entry.data.article}`} alt="" size={88} />
-    <h1 style="margin:0">제{entry.data.article}조 · {entry.data.title}</h1>
+    <h1 style="margin:0" data-read-text>제{entry.data.article}조 · {entry.data.title}</h1>
   </div>
-  {entry.data.intro && <p style="font-size:1.05rem;color:var(--muted);margin:.3rem 0 0">{entry.data.intro}</p>}
+  {entry.data.intro && <p data-read-text style="font-size:1.05rem;color:var(--muted);margin:.3rem 0 0">{entry.data.intro}</p>}
   {comic && <p style="margin:.6rem 0 0"><a href={`${base}comics/${comic.id}`} style="display:inline-block;border:1px solid var(--border);border-radius:999px;padding:.3rem .9rem;text-decoration:none;color:var(--fg);font-size:.9rem">🖼️ 이 권리, 만화로 보기</a></p>}
 
   <DifficultyToggle />
+
+  <ReadAloud />
 
   <StudyTools article={entry.data.article} questions={(entry.data.quiz ?? []).map((q) => q.question)} />
 
@@ -59,6 +62,7 @@ if (entry.data.questions.length > 0) infoItems.push({ key: "questions", img: "in
   {entry.data.quiz.length > 0 && <Quiz questions={entry.data.quiz} article={entry.data.article} />}
 
   <script src={`${base}scripts/difficulty-toggle.js`} is:inline></script>
+  <script src={`${base}scripts/read-aloud.js`} is:inline></script>
   <script src={`${base}scripts/mastery.js`} is:inline></script>
   <script src={`${base}scripts/quiz-client.js`} is:inline></script>
 </BaseLayout>
