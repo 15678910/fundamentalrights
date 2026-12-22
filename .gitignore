@@ -2,6 +2,9 @@ node_modules/
 dist/
 .astro/
 .superpowers/
+# Firebase 에뮬레이터가 만드는 기록
+*-debug.log
+.firebase/
 ~$*
 **/~$*
 public/대한민국_기본법_2026.pdf

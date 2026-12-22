@@ -7,11 +7,13 @@
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:rules": "firebase emulators:exec --config firebase/firebase.json --project demo-fundamentalrights --only firestore \"node firebase/rules.test.mjs\""
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
     "astro": "^5.0.0",
+    "firebase": "^12.19.0",
     "pagefind": "^1.5.2"
   },
   "devDependencies": {
