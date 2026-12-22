@@ -48,3 +48,9 @@ a.lh-card strong { color: var(--accent); }
 .lh input[type="date"]:focus-within,
 .lh input[type="date"]:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
 .lh input[type="date"]::-webkit-calendar-picker-indicator:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* AI에게 질문하는 법 */
+.lh .lh-ask-head { margin: 2rem 0 .6rem; }
+.lh-ask { margin: .8rem 0; }
+.lh-ask h4 { margin: 0 0 .4rem; }
+.lh-ask .lh-btns { align-items: center; margin-bottom: 0; }

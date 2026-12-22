@@ -1,0 +1,73 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LawNotice from "../../components/law-help/LawNotice.astro";
+import { ASK_GROUPS, fullQuestion } from "../../data/law-help/ask-ai";
+import "../../styles/law-help.css";
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title="AI에게 질문하는 법 — 법률 도움" description="쓰고 있는 AI에게 법률 문제를 물어볼 때 쓸 수 있는 질문 예시와 답을 확인하는 방법입니다.">
+  <div class="lh">
+    <p><a class="lh-tap" href={`${base}law-help`}>← 법률 도움</a></p>
+    <h1>💬 AI에게 질문하는 법</h1>
+    <p class="lh-lead">챗GPT, 클로드, 제미나이처럼 이미 쓰고 있는 AI에 붙여 넣을 수 있는 질문 예시입니다. 이 사이트는 AI에 연결되어 있지 않고, 질문과 답을 받거나 저장하지 않습니다.</p>
+
+    <div class="lh-notice">
+      <p><strong>묻기 전에 알아 둘 점</strong></p>
+      <ul class="lh-list">
+        <li><strong>개인정보는 빼는 편이 안전합니다.</strong> 이름, 주민등록번호·외국인등록번호, 전화번호, 주소, 계좌번호, 사건번호, 회사 이름은 넣지 않아도 답을 받을 수 있습니다. 적은 내용은 AI 회사로 전송됩니다. 서류 사진이나 파일에도 이런 정보가 들어 있어, 가리고 올리는 편이 안전합니다. 병명 같은 건강 정보는 꼭 필요한 만큼만 적는 편이 좋습니다.</li>
+        <li><strong>AI는 틀린 답을 자신 있게 말할 수 있습니다.</strong> 없는 판례나 조문을 지어내기도 합니다.</li>
+        <li><strong>기한이 가까우면 상담이 먼저입니다.</strong> 기한을 넘기면 되돌리기 어려운 경우가 많습니다. <a class="lh-tap" href="tel:132">대한법률구조공단 132</a></li>
+      </ul>
+    </div>
+
+    <h2>질문 예시</h2>
+    <p>[대괄호] 부분을 내 상황에 맞게 바꾸어 쓸 수 있습니다.</p>
+    <nav class="lh-btns" aria-label="대상 고르기">
+      {ASK_GROUPS.map((g) => <a class="lh-btn" href={`#${g.id}`}>{g.icon} {g.name}</a>)}
+    </nav>
+    {ASK_GROUPS.map((g) => (
+      <section aria-labelledby={g.id}>
+        <h3 id={g.id} class="lh-ask-head">{g.icon} {g.name}</h3>
+        {g.questions.map((q, i) => (
+          <div class="lh-card lh-ask">
+            <h4 id={`${g.id}-${i}-t`}>{q.title}</h4>
+            <p id={`${g.id}-${i}`}>{fullQuestion(q)}</p>
+            <div class="lh-btns">
+              <button class="lh-btn" type="button" hidden data-copy={`${g.id}-${i}`} aria-describedby={`${g.id}-${i}-t`}>질문 복사</button>
+              <span class="lh-small" role="status"></span>
+            </div>
+          </div>
+        ))}
+        {g.id !== "common" && <p><a class="lh-tap" href={`${base}law-help/contacts?for=${g.id}`}>📞 {g.name} 상담 창구</a></p>}
+      </section>
+    ))}
+
+    <h2>답을 받은 뒤 확인하는 법</h2>
+    <ol class="lh-list">
+      <li><strong>조문 확인:</strong> AI가 말한 법 이름을 <a class="lh-tap" href={`${base}law-help/search`}>법령·판례 찾기</a>에서 검색해, 그 조문이 실제로 있고 내용이 같은지 볼 수 있습니다.</li>
+      <li><strong>판례 확인:</strong> 사건번호로 검색해 나오지 않으면 지어낸 판례일 수 있습니다. 검색되더라도 판결 내용은 AI의 설명과 다를 수 있어, 직접 읽어 비교하는 편이 안전합니다. 공개되지 않은 판결도 있으므로, 확인되지 않은 판례는 쓰지 않는 편이 안전합니다.</li>
+      <li><strong>기한 확인:</strong> 날짜는 <a class="lh-tap" href={`${base}law-help/calculators`}>기한·비용 계산기</a>로 다시 계산해 볼 수 있습니다.</li>
+      <li><strong>사람에게 확인:</strong> 서류를 내거나 합의하기 전에 <a class="lh-tap" href={`${base}law-help/contacts`}>무료 상담 창구</a>에서 확인할 수 있습니다.</li>
+    </ol>
+    <LawNotice />
+  </div>
+</BaseLayout>
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    const source = document.getElementById(b.dataset.copy!)!;
+    const status = b.nextElementSibling!;
+    b.hidden = false; // 스크립트가 꺼져 있으면 눌러도 반응 없는 단추를 보이지 않는다
+    b.addEventListener("click", async () => {
+      status.textContent = "";
+      try {
+        // 화면에 보이는 글을 복사한다. 번역해서 보고 있으면 번역된 질문이 복사된다.
+        await navigator.clipboard.writeText((source.textContent ?? "").trim());
+        status.textContent = "복사했습니다. [대괄호] 부분을 바꾸어 쓸 수 있습니다.";
+      } catch {
+        // 복사가 막힌 브라우저: 글을 선택해 두어 직접 복사할 수 있게 한다.
+        window.getSelection()?.selectAllChildren(source);
+        status.textContent = "자동 복사가 되지 않아 질문을 선택해 두었습니다. 직접 복사할 수 있습니다.";
+      }
+    });
+  }
+</script>
