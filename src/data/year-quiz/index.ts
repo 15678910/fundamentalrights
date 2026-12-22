@@ -14,11 +14,22 @@ export interface YearQuizItem {
   source: { label: string; url: string };
 }
 
+/** 점수에 넣지 않는 특별 문제. 올해 '침해' 결정은 없지만 함께 생각해 볼 주제 */
+export interface YearQuizBonus {
+  question: string;
+  options: string[];
+  answer: number;
+  points: { label: string; text: string }[];
+  sources: { label: string; url: string }[];
+  more?: { label: string; path: string };
+}
+
 export interface YearQuiz {
   year: number;
   /** 이 날짜까지 나온 결정을 담았다 */
   asOf: string;
   items: YearQuizItem[];
+  bonus?: YearQuizBonus;
 }
 
 export const yearQuizzes: YearQuiz[] = [y2026];
