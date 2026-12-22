@@ -1,7 +1,7 @@
 /** 관리자 방 화면 동작. 외부에서 온 글자(화면 제목·유입 주소·제안서)는 모두 textContent로만 넣는다. */
 import * as backend from "./backend";
 import { parseMarkdown, parseSpans } from "./markdown";
-import { axisMax, parseDaily, parsePages, parseRefs, parseTotal, rangeEnd, rangeStart, type DayCount, type NamedCount } from "./stats";
+import { axisMax, parseDaily, parsePages, pacer, parseRefs, parseTotal, rangeEnd, rangeStart, type DayCount, type NamedCount } from "./stats";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = (tag: string, className = "", text = "") => {
@@ -107,6 +107,8 @@ function renderList(id: string, rows: NamedCount[]) {
   }) : [el("li", "", "아직 기록이 없습니다.")]));
 }
 
+const paced = pacer(700, 1500);
+
 async function loadStats() {
   const mine = session;
   const status = $("stats-status");
@@ -121,11 +123,10 @@ async function loadStats() {
     }
     const now = new Date();
     const end = rangeEnd(now);
-    const ask = (path: string, days: number, more: Record<string, string> = {}) => {
+    const ask = (path: string, days: number, more: Record<string, string> = {}) => paced(async () => {
       if (mine !== session) throw new Error("로그아웃됨"); // 로그아웃 뒤에는 토큰을 더 보내지 않는다
       return backend.goatcounter(token, path, { start: rangeStart(now, days), end, ...more });
-    };
-    // GoatCounter는 1초에 4번까지만 받으므로 차례로 부른다.
+    });
     const month = await ask("stats/total", 30);
     const week = await ask("stats/total", 7);
     const today = await ask("stats/total", 1);
@@ -186,7 +187,11 @@ async function run(button: string, status: string, work: () => Promise<unknown>,
 
 $("login-btn").addEventListener("click", () => void run("login-btn", "login-status", backend.login, ""));
 $("logout-btn").addEventListener("click", () => void backend.logout());
-$("refresh").addEventListener("click", () => void loadStats());
+$("refresh").addEventListener("click", () => {
+  const b = $<HTMLButtonElement>("refresh");
+  b.disabled = true;
+  void loadStats().finally(() => { b.disabled = false; });
+});
 $("print").addEventListener("click", () => window.print());
 $("edit").addEventListener("click", () => {
   $<HTMLTextAreaElement>("proposal-text").value = proposal;

@@ -50,6 +50,26 @@ export function parseRefs(json: unknown): NamedCount[] {
   return arr(rec(json).stats).map((s) => ({ name: str(s.name) || "직접 방문·알 수 없음", detail: "", count: num(s.count) }));
 }
 
+/**
+ * 요청을 한 줄로 세워 하나가 끝나고 gap(ms) 뒤에 다음 것을 보낸다.
+ * GoatCounter는 1초에 4번까지만 받는데, 브라우저가 먼저 보내는 확인 요청(CORS preflight)도 세므로
+ * 한 번 부를 때마다 두 번으로 계산된다. 넘으면 429가 오고, 확인 요청이 막히면 응답을 받지 못한다(status 0).
+ * 그 두 경우만 retry(ms) 뒤에 한 번 더 시도한다.
+ */
+export function pacer(gap: number, retry: number, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))) {
+  let line: Promise<unknown> = Promise.resolve();
+  return <T>(work: () => Promise<T>): Promise<T> => {
+    const result = line.then(work).catch(async (e: unknown) => {
+      const status = (e as { status?: number } | null)?.status;
+      if (status !== 0 && status !== 429) throw e;
+      await sleep(retry);
+      return work();
+    });
+    line = result.catch(() => {}).then(() => sleep(gap));
+    return result;
+  };
+}
+
 /** 세로축 맨 위 값. 1·2·5 계열의 짝수 눈금으로 올려 가운데 눈금도 정수가 되게 한다. */
 export function axisMax(max: number): number {
   if (max <= 2) return 2;

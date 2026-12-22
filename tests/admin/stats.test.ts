@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axisMax, parseDaily, parsePages, parseRefs, parseTotal, rangeEnd, rangeStart } from "../../src/lib/admin/stats";
+import { axisMax, pacer, parseDaily, parsePages, parseRefs, parseTotal, rangeEnd, rangeStart } from "../../src/lib/admin/stats";
 
 describe("기간은 한국 시간 자정부터 센다", () => {
   it("한국 시간 오전 8시(UTC 전날 23시)에도 오늘은 한국 날짜다", () => {
@@ -37,4 +37,36 @@ it("세로축은 최댓값 이상이고 가운데 눈금이 정수다", () => {
     expect(top).toBeGreaterThanOrEqual(n);
     expect(Number.isInteger(top / 2)).toBe(true);
   }
+});
+
+describe("GoatCounter 요청 간격", () => {
+  const setup = () => {
+    const log: string[] = [];
+    return { log, paced: pacer(500, 1500, async (ms) => { log.push(`쉼 ${ms}`); }) };
+  };
+  it("동시에 불러도 하나가 끝나고 쉰 뒤에 다음 것을 보낸다", async () => {
+    const { log, paced } = setup();
+    const call = (n: string) => paced(async () => { log.push(`${n} 시작`); await Promise.resolve(); log.push(`${n} 끝`); return n; });
+    expect(await Promise.all([call("a"), call("b")])).toEqual(["a", "b"]);
+    expect(log.slice(0, 5)).toEqual(["a 시작", "a 끝", "쉼 500", "b 시작", "b 끝"]);
+  });
+  it.each([["429", { status: 429 }], ["연결 실패", { status: 0 }]])("%s이면 쉬었다가 한 번 더 시도한다", async (_, error) => {
+    const { log, paced } = setup();
+    let n = 0;
+    expect(await paced(async () => { if (++n === 1) throw error; return n; })).toBe(2);
+    expect(log[0]).toBe("쉼 1500");
+  });
+  it("계속 실패하면 두 번에서 멈추고, 다음 요청은 막히지 않는다", async () => {
+    const { paced } = setup();
+    let n = 0;
+    await expect(paced(async () => { n++; throw { status: 429 }; })).rejects.toEqual({ status: 429 });
+    expect(n).toBe(2);
+    expect(await paced(async () => "ok")).toBe("ok");
+  });
+  it("토큰이 틀린 경우(401)는 다시 보내지 않는다", async () => {
+    const { paced } = setup();
+    let n = 0;
+    await expect(paced(async () => { n++; throw { status: 401 }; })).rejects.toEqual({ status: 401 });
+    expect(n).toBe(1);
+  });
 });

@@ -52,9 +52,10 @@ export async function goatcounter(token: string, path: string, params: Record<st
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     referrerPolicy: "no-referrer",
     cache: "no-store",
-  });
+    signal: AbortSignal.timeout(15_000), // 응답이 멈춰도 다음 요청이 막히지 않게 한다
+  }).catch(() => { throw new StatsError(0); }); // 0: 응답을 받지 못함(차단 프로그램·인터넷 끊김·시간 초과)
   if (!res.ok) throw new StatsError(res.status);
-  return res.json();
+  return res.json().catch(() => { throw new StatsError(0); });
 }
 
 /** 로그인·저장 오류를 관리자가 알아볼 수 있는 말로 바꾼다. */
@@ -66,5 +67,8 @@ export function explain(error: unknown): string {
   if (/popup-closed|cancelled-popup/.test(code)) return "로그인 창이 닫혔습니다.";
   if (/permission-denied/.test(code)) return "이 계정에는 관리자 권한이 없습니다.";
   if (error instanceof StatsError && (error.status === 401 || error.status === 403)) return "통계 토큰이 맞지 않거나 통계 읽기 권한이 없습니다.";
+  if (error instanceof StatsError && error.status === 0) return "GoatCounter에 연결하지 못했습니다. 광고·추적 차단 기능이 막았을 수 있습니다. 이 사이트에서 차단 기능을 끄고 「새로 고침」을 누르면 다시 불러올 수 있습니다.";
+  if (error instanceof StatsError && error.status === 429) return "GoatCounter 요청 한도를 넘었습니다. 잠시 뒤 「새로 고침」을 누르면 다시 불러올 수 있습니다.";
+  if (error instanceof StatsError) return `GoatCounter가 오류를 보냈습니다(${error.status}). 잠시 뒤 다시 시도할 수 있습니다.`;
   return "연결하지 못했습니다. 잠시 뒤 다시 시도할 수 있습니다.";
 }
