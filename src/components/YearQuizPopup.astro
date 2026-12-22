@@ -1,5 +1,6 @@
 ---
-// 메인 페이지의 퀴즈 카드. 누르면(처음 들어왔을 때는 저절로) 카드가 뒤집히며 커져 수준을 고르는 팝업이 된다.
+// 메인 페이지의 퀴즈 카드. 누르면(처음 들어왔을 때는 저절로) '올해의 기본권 소식'이 멀리서 다가오듯 커진 뒤,
+// 뒤집혀 수준을 고르는 팝업이 된다.
 // 자바스크립트가 꺼져 있으면 카드는 퀴즈 페이지로 가는 보통 링크다.
 import { yearQuizzes, quizLevels, quizTitle } from "../data/year-quiz";
 
@@ -22,6 +23,7 @@ const quizUrl = `${import.meta.env.BASE_URL}year-quiz/${quiz.year}/`;
         <strong>{title}</strong>
       </div>
       <div class="yqp-panel">
+        <p class="yqp-kicker">올해의 기본권 소식</p>
         <h2 id="yqp-title" tabindex="-1" autofocus>{title}</h2>
         <p>어떤 수준으로 풀어 볼까요?</p>
         <ul class="yqp-levels">
@@ -52,6 +54,8 @@ const quizUrl = `${import.meta.env.BASE_URL}year-quiz/${quiz.year}/`;
   }
   .yqp-card { max-width: 34rem; margin: 0 auto; padding: 1.4rem 1.25rem; text-decoration: none; box-shadow: 0 14px 28px -18px rgba(15, 23, 42, .6); transition: transform .25s ease, box-shadow .25s ease; }
   .yqp-card strong, .yqp-cover strong { font-size: clamp(1.6rem, 5vw, 1.85rem); font-weight: 900; line-height: 1.3; }
+  .yqp-cover strong { font-size: clamp(2.1rem, 9vw, 3rem); text-wrap: balance; }
+  .yqp-cover .yqp-kicker { font-size: clamp(1.25rem, 5vw, 1.6rem); }
   .yqp-card:hover { transform: translateY(-4px) rotateX(5deg); box-shadow: 0 22px 34px -18px rgba(15, 23, 42, .7); }
   .yqp-card:focus-visible, .yqp-dialog a:focus-visible, .yqp-dialog button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .yqp-kicker { font-weight: 800; }
@@ -70,8 +74,9 @@ const quizUrl = `${import.meta.env.BASE_URL}year-quiz/${quiz.year}/`;
     transform: rotateY(0deg); background: var(--card); border: 2px solid var(--border); border-radius: 18px;
   }
   .yqp-panel p { margin: 0 0 .4rem; }
+  .yqp-panel .yqp-kicker { margin: 0; color: var(--accent); }
   .yqp-panel h2 { margin: 0 0 .5rem; font-size: clamp(1.8rem, 6vw, 2.15rem); font-weight: 900; line-height: 1.25; letter-spacing: -.02em; outline: none; }
-  .yqp-levels { list-style: none; margin: .8rem 0 1.1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .6rem; }
+  .yqp-levels { list-style: none; margin: .7rem 0 .8rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .6rem; }
   .yqp-levels li { margin: 0; }
   .yqp-levels a {
     display: flex; flex-direction: column; height: 100%; min-height: 48px; box-sizing: border-box; padding: .65rem 1rem; line-height: 1.5;
@@ -105,6 +110,7 @@ const quizUrl = `${import.meta.env.BASE_URL}year-quiz/${quiz.year}/`;
 
   const canOpen = typeof dialog.showModal === "function";
   let openedByCard = false;
+  let motion: Animation | undefined;
 
   function open(byCard: boolean) {
     if (dialog.open) return;
@@ -112,22 +118,28 @@ const quizUrl = `${import.meta.env.BASE_URL}year-quiz/${quiz.year}/`;
     try {
       sessionStorage.setItem(SEEN, "1");
     } catch {}
-    const from = card.getBoundingClientRect();
     dialog.showModal();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // 카드가 있던 자리와 크기에서 시작해, 뒤집히며 화면 가운데로 커진다.
-    const to = flip.getBoundingClientRect();
-    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-    // 카드가 화면 밖에 있으면 화면 가장자리에서 시작해, 뒤집히는 모습이 보이게 한다.
-    const half = from.height / 2;
-    const fromY = Math.min(Math.max(from.top + half, half), innerHeight - half);
-    const dy = fromY - (to.top + to.height / 2);
-    const start = `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height}) rotateY(180deg)`;
-    flip.animate([{ transform: start }, { transform: "translate(0, 0) scale(1, 1) rotateY(0deg)" }], {
-      duration: 700,
-      easing: "cubic-bezier(.2, .7, .2, 1)",
-    });
+    // 작게 시작해 가운데로 커지고(줌인), 읽을 틈을 준 뒤 뒤집힌다. 카드를 눌러 열었으면 이미 읽었으니 짧게 멈춘다.
+    const zoom = 800;
+    const hold = byCard ? 250 : 1100;
+    const turn = 650;
+    const total = zoom + hold + turn;
+    const cover = "scale(1) rotateY(180deg)";
+    motion?.cancel(); // 움직이는 도중에 닫고 바로 다시 열었을 때 앞의 움직임이 겹치지 않게 한다
+    motion = flip.animate(
+      [
+        { transform: "scale(.08) rotateY(180deg)", offset: 0, easing: "cubic-bezier(.2, .7, .2, 1)" },
+        { transform: cover, offset: zoom / total },
+        { transform: cover, offset: (zoom + hold) / total, easing: "ease-in-out" },
+        { transform: "scale(1) rotateY(0deg)", offset: 1 },
+      ],
+      { duration: total },
+    );
   }
+  // 움직이는 동안 누르거나 자판을 치면 기다리지 않고 바로 수준 고르기를 보여 준다.
+  flip.addEventListener("click", () => motion?.finish());
+  dialog.addEventListener("keydown", () => motion?.finish());
 
   card.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || !canOpen) return; // 새 탭으로 열기와 옛 브라우저는 보통 링크 그대로 둔다
