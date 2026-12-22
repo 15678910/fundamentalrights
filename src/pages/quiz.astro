@@ -96,7 +96,7 @@ const dataJson = JSON.stringify(pool);
         <div id="q-category-badge" style="display:none;margin-bottom:.75rem;text-align:center">
           <span id="q-category-label" style="display:inline-block;padding:.25rem .85rem;border-radius:999px;font-size:.8rem;font-weight:700;color:#fff"></span>
         </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem 1.75rem">
+        <div id="q-card" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem 1.75rem">
           <p id="q-context" style="font-size:.82rem;font-weight:700;color:var(--accent);margin:0 0 .6rem;letter-spacing:.01em"></p>
           <p id="q-text" style="font-size:1.1rem;font-weight:600;margin:0 0 1.25rem;line-height:1.55"></p>
           <div id="q-options" style="display:flex;flex-direction:column;gap:.6rem"></div>
@@ -139,6 +139,16 @@ const dataJson = JSON.stringify(pool);
 </BaseLayout>
 
 <style is:global>
+  /* 뒤집기: 카드가 옆으로 서는 가운데 순간(50%)에 아래 스크립트가 정답과 해설을 보여 준다 */
+  #q-card.q-flip { animation: q-flip .44s; }
+  @keyframes q-flip {
+    0% { transform: perspective(900px) rotateY(0); animation-timing-function: ease-in; }
+    50% { transform: perspective(900px) rotateY(90deg); animation-timing-function: step-end; }
+    50.01% { transform: perspective(900px) rotateY(-90deg); animation-timing-function: ease-out; }
+    100% { transform: perspective(900px) rotateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) { #q-card.q-flip { animation: none; } }
+
   #q-options button {
     background: var(--bg);
     border: 2px solid var(--border);
@@ -519,9 +529,20 @@ const dataJson = JSON.stringify(pool);
       var btn = document.createElement('button');
       btn.textContent = opt;
       btn.setAttribute('aria-label', (idx + 1) + '번: ' + opt);
-      btn.addEventListener('click', function () { selectAnswer(idx); });
+      btn.addEventListener('click', function () { flipToAnswer(idx); });
       qOptions.appendChild(btn);
     });
+  }
+
+  // 답을 고르면 카드가 뒤집히며 정답과 해설이 나온다(움직임 줄이기 설정에서는 바로 보여 준다)
+  var qCard = document.getElementById('q-card');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function flipToAnswer(chosen) {
+    if (calm.matches) { selectAnswer(chosen); return; }
+    if (qCard.classList.contains('q-flip')) return;
+    qCard.classList.add('q-flip');
+    setTimeout(function () { selectAnswer(chosen); }, 220);
+    setTimeout(function () { qCard.classList.remove('q-flip'); }, 460);
   }
 
   function selectAnswer(chosen) {
