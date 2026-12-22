@@ -24,7 +24,7 @@
 - 보조 글자색 `--muted: #475569`(대비 확보). 색은 CSS 변수(`--fg`, `--muted`, `--brand`, `--accent`)로만 쓰고 고대비 모드(`:root[data-contrast="high"]`)에서도 깨지지 않게 한다.
 - 한글 본문 영역에는 `word-break: keep-all; overflow-wrap: break-word`.
 - 버튼·누를 곳은 높이 48px 이상. 영역 사이 간격은 약 3.2rem.
-- 움직임은 절제하고 `prefers-reduced-motion`을 지킨다. 3D·영상 스크롤은 쓰지 않는다.
+- 움직임은 절제하고 `prefers-reduced-motion`을 지킨다. 3D는 CSS만으로 만든 가벼운 카드 효과(살짝 떠오르기·뒤집기)만 허용한다(2026-12-22 소유자 결정). 3D 라이브러리·돌려 보는 3D 모델·영상 스크롤은 쓰지 않는다.
 - 출처·이용 조건을 모르는 AI 생성 이미지는 쓰지 않는다.
 
 ## 확인 방법 (디자인 변경 시)
