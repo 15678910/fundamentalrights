@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import HomeSidebar from "../../components/HomeSidebar.astro";
+import ShareIcons from "../../components/ShareIcons.astro";
 import { yearQuizzes, type YearQuiz } from "../../data/year-quiz";
 
 export function getStaticPaths() {
@@ -11,18 +12,24 @@ const { quiz } = Astro.props as { quiz: YearQuiz };
 const base = import.meta.env.BASE_URL;
 const dataJson = JSON.stringify(quiz.items).replace(/</g, "\\u003c");
 const [y, m, d] = quiz.asOf.split("-").map(Number);
+const pageTitle = `${quiz.year}년 기본권 연말 결산 퀴즈`;
+const pageUrl = new URL(Astro.url.pathname, "https://fundamentalrights.kr").href;
+const lead = `올해 헌법재판소와 국가인권위원회는 어떤 일을 ‘침해’라고 판단했을까요? 투표, 집회, 학교생활까지 ${quiz.items.length}가지를 한 문제씩 풀며 돌아봐요.`;
 ---
 
-<BaseLayout title={`${quiz.year}년 기본권 연말 결산 퀴즈 — 우리 헌법 기본권`}>
+<BaseLayout title={`${pageTitle} — 우리 헌법 기본권`} description={lead}>
   <HomeSidebar slot="sidebar" current="quiz" />
 
   <div id="yq">
-    <p class="yq-kicker">연말 결산 퀴즈</p>
-    <h1>{quiz.year}년, 어떤 기본권이 침해되었을까요?</h1>
+    <header class="yq-hero">
+      <p class="yq-kicker"><span>올해의 기본권 소식</span></p>
+      <h1>{quiz.year}년 연말 결산 퀴즈</h1>
+      <p class="yq-lead">{lead}</p>
+      <ShareIcons url={pageUrl} title={pageTitle} />
+    </header>
     <script type="application/json" id="yq-data" set:html={dataJson}></script>
 
     <section id="yq-start" class="yq-card">
-      <p>한 해 동안 헌법재판소 같은 기관이 <strong>기본권을 침해했다고 판단한 사건</strong>을 되돌아봐요.</p>
       <p>모두 <strong>{quiz.items.length}문제</strong>이고, 한 문제씩 풀면 바로 해설이 나와요.</p>
       <p class="yq-note">{y}년 {m}월 {d}일까지 나온 결정을 담았어요.</p>
       <button type="button" id="yq-go" class="yq-main">퀴즈 시작</button>
@@ -43,9 +50,8 @@ const [y, m, d] = quiz.asOf.split("-").map(Number);
       <ol id="yq-review"></ol>
       <div class="yq-actions">
         <button type="button" id="yq-again" class="yq-main">다시 풀기</button>
-        <button type="button" id="yq-share" class="yq-sub">링크 나누기</button>
       </div>
-      <p id="yq-shared" class="yq-note" aria-live="polite"></p>
+      <ShareIcons url={pageUrl} title={pageTitle} />
     </section>
 
     <p class="yq-more"><a href={`${base}quiz`}>다른 퀴즈 풀기 →</a> · <a href={`${base}issues`}>쟁점으로 배우기 →</a></p>
@@ -55,21 +61,25 @@ const [y, m, d] = quiz.asOf.split("-").map(Number);
 <style is:global>
   #yq {
     max-width: 640px; margin: 0 auto; word-break: keep-all; overflow-wrap: break-word;
+    --yq-mark: #facc15;
     --yq-ok-line: #16a34a; --yq-ok-bg: #f0fdf4; --yq-ok-fg: #14532d;
     --yq-no-line: #dc2626; --yq-no-bg: #fef2f2; --yq-no-fg: #7f1d1d;
   }
   :root[data-contrast="high"] #yq {
+    --yq-mark: #ffd400;
     --yq-ok-line: #4ade80; --yq-ok-bg: #052e16; --yq-ok-fg: #bbf7d0;
     --yq-no-line: #f87171; --yq-no-bg: #450a0a; --yq-no-fg: #fecaca;
   }
-  #yq h1 { margin-top: .2rem; line-height: 1.35; }
-  #yq .yq-kicker { margin: 0; font-weight: 700; color: var(--accent); }
+  #yq .yq-hero { margin-bottom: 1.8rem; }
+  #yq h1 { margin: .6rem 0 .9rem; font-size: clamp(2rem, 8.5vw, 3rem); font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+  #yq .yq-kicker { margin: 0; font-weight: 800; }
+  #yq .yq-kicker span { border-bottom: 4px solid var(--yq-mark); padding-bottom: .1rem; }
+  #yq .yq-lead { margin: 0 0 1.4rem; }
   #yq .yq-note { color: var(--muted); }
   #yq .yq-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem 1.25rem; }
   #yq h2 { font-size: 1.2rem; margin: .2rem 0 1.1rem; line-height: 1.55; }
-  #yq button { min-height: 48px; font-family: inherit; font-size: 1.05rem; cursor: pointer; }
+  #yq button:where(:not([data-app])) { min-height: 48px; font-family: inherit; font-size: 1.05rem; cursor: pointer; }
   #yq .yq-main { background: var(--accent); color: var(--bg); border: 2px solid var(--accent); border-radius: 999px; padding: .6rem 2rem; font-weight: 700; }
-  #yq .yq-sub { background: transparent; color: var(--accent); border: 2px solid var(--accent); border-radius: 999px; padding: .6rem 1.6rem; font-weight: 700; }
   #yq button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   #yq-options { display: flex; flex-direction: column; gap: .6rem; }
   #yq-options button { background: var(--bg); color: var(--fg); border: 2px solid var(--border); border-radius: 10px; padding: .7rem 1rem; text-align: left; line-height: 1.5; }
@@ -205,33 +215,12 @@ const [y, m, d] = quiz.asOf.split("-").map(Number);
   function start() {
     current = 0;
     picked = [];
-    $("yq-shared").textContent = "";
+    document.querySelectorAll("#yq [data-share-msg]").forEach((el) => (el.textContent = ""));
     showQuestion();
-  }
-
-  async function share() {
-    const url = location.href;
-    const title = document.title;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url });
-        return;
-      } catch (e) {
-        // 사용자가 공유 창을 닫은 것이면 끝내고, 다른 실패면 주소 복사로 넘어간다.
-        if ((e as Error).name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      $("yq-shared").textContent = "주소를 복사했어요. 메신저에 붙여 넣으세요.";
-    } catch {
-      $("yq-shared").textContent = `이 주소를 복사해 주세요: ${url}`;
-    }
   }
 
   $("yq-go").addEventListener("click", start);
   $("yq-again").addEventListener("click", start);
-  $("yq-share").addEventListener("click", share);
   $("yq-next").addEventListener("click", () => {
     current += 1;
     if (current < items.length) showQuestion();
