@@ -1,0 +1,62 @@
+---
+// '소리로 듣기' 단추. 동작은 public/scripts/read-aloud.js에 있다(브라우저에 들어 있는 목소리만 쓴다).
+// 읽는 글: [data-read-text](제목·소개), 고른 단계의 본문, 펼쳐 둔 헌법 원문([data-read-original]).
+---
+<section class="read-aloud no-print" data-read-aloud aria-label="소리로 듣기" hidden>
+  <div class="ra-controls" data-read-controls>
+    <div class="ra-row">
+      <button type="button" class="ra-btn ra-main" data-read-main>🔊 소리로 듣기</button>
+      <button type="button" class="ra-btn" data-read-stop hidden>⏹ 그만 듣기</button>
+    </div>
+    <div class="ra-row" role="group" aria-label="읽는 속도">
+      <span class="ra-label" aria-hidden="true">속도</span>
+      <button type="button" class="ra-btn" data-read-rate="slow" aria-pressed="false">천천히</button>
+      <button type="button" class="ra-btn" data-read-rate="normal" aria-pressed="true">보통</button>
+      <button type="button" class="ra-btn" data-read-rate="fast" aria-pressed="false">빠르게</button>
+    </div>
+    <p class="ra-note">위에서 고른 단계의 글을 읽어 줘요. 아래 ‘헌법 원문’을 펼쳐 두면 그것도 읽어요.</p>
+    <p class="ra-note" data-read-online hidden>이 기기에는 한국어 목소리가 없어서 인터넷 목소리를 써요. 들을 때 이 페이지의 글이 브라우저를 만든 회사로 전해질 수 있어요.</p>
+  </div>
+  <p class="ra-status" data-read-status role="status"></p>
+</section>
+
+<style>
+  .read-aloud {
+    margin: 1rem 0; padding: .7rem .9rem; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--card); color: var(--fg); word-break: keep-all; overflow-wrap: break-word;
+  }
+  .ra-controls { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; }
+  .ra-controls[hidden], .ra-btn[hidden] { display: none; }
+  .ra-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .ra-label { color: var(--muted); font-weight: 700; }
+  .ra-btn {
+    min-height: 48px; padding: .4rem .9rem; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--bg); color: var(--fg); font: inherit; cursor: pointer;
+  }
+  .ra-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
+  .ra-main { border: 2px solid var(--accent); font-weight: 700; }
+  .ra-note, .ra-status { margin: 0; flex-basis: 100%; }
+  .ra-note { color: var(--muted); }
+  .ra-status:not(:empty) { margin-top: .5rem; font-weight: 700; }
+  /* 듣는 동안에는 글을 따라 내려가도 멈춤 단추가 늘 보이게 화면 위에 붙인다. */
+  .read-aloud.is-on { position: sticky; top: .4rem; z-index: 40; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
+  .is-on .ra-note { display: none; }
+  /* 휴대폰에서 글자를 크게 해도 붙어 있는 상자가 글을 많이 가리지 않게 줄인다. */
+  @media (max-width: 480px) {
+    .read-aloud.is-on { padding: .5rem .6rem; }
+    .is-on .ra-controls, .is-on .ra-row { gap: .4rem; }
+    .is-on .ra-btn { padding: .3rem .65rem; }
+    .is-on .ra-label { display: none; }
+  }
+</style>
+<style is:global>
+  /* 지금 읽는 문단 */
+  .read-aloud-now {
+    border-radius: 2px;
+    background: var(--card);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+    box-shadow: 0 0 0 .3rem color-mix(in srgb, var(--accent) 14%, var(--bg)), -.35rem 0 0 .3rem var(--accent);
+  }
+  @media (forced-colors: active) { .read-aloud-now { outline: 3px solid Highlight; outline-offset: 4px; } }
+  @media print { .read-aloud-now { background: none; box-shadow: none; } }
+</style>
