@@ -74,6 +74,49 @@ service cloud.firestore {
         && request.resource.data.updatedBy == request.auth.token.email;
     }
 
+    // 제안 글: 올리면 누구나 바로 본다. 고칠 수 없고, 지우기는 관리자만 한다.
+    // validTopic 목록과 글자 수는 src/data/suggestions.ts와 같아야 한다.
+    function validTopic(t) {
+      return t in ['rights', 'lesson', 'quiz', 'issue', 'screen', 'etc'];
+    }
+    // 휴대전화·이메일·링크가 들어간 글은 받지 않는다(개인정보·광고). src/lib/suggestions.ts와 같은 기준.
+    function noContact(v) {
+      return !v.matches('(?s)(.*[^0-9０-９])?[0０][1１][016789０１６７８９]([-._ ()－–—]{0,3}[0-9０-９]){7,8}.*')
+        && !v.matches('(?s)(.*[^0-9０-９])?0(2|[3-6][1-5]|70)[-. ]{1,3}[0-9]{3,4}[-. ]{1,3}[0-9]{4}.*')
+        && !v.matches('(?s).*[+]82[-. ()]{0,3}0?1[016789].*')
+        && !v.matches('(?s).*[A-Za-z0-9._%+-]+ *[@＠] *[A-Za-z0-9.-]+[.][A-Za-z]{2,}.*')
+        && !v.matches('(?is).*(https?://|www[.]).*')
+        && !v.matches('(?is).*[a-z0-9-]+[.](com|net|org|kr|me|ly|gg|io|co)([^a-z].*)?');
+    }
+    // 글자 방향을 뒤집는 보이지 않는 문자는 받지 않는다.
+    function plain(v) {
+      return !v.matches('(?s).*[\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}].*');
+    }
+    match /suggestions/{id} {
+      allow get: if true;
+      // 화면은 30개씩 읽는다. offset은 건너뛴 글도 읽기 한도에 들어가므로 막는다.
+      allow list: if (request.query.offset == null || request.query.offset == 0)
+        && (request.query.limit <= 30 || (request.query.limit <= 100 && isAdmin()));
+      allow create: if id.matches('[0-9a-f]{20}')
+        && request.resource.data.keys().hasOnly(['topic', 'body', 'nickname', 'createdAt'])
+        && request.resource.data.keys().hasAll(['topic', 'body', 'nickname', 'createdAt'])
+        && validTopic(request.resource.data.topic)
+        && request.resource.data.body is string
+        && request.resource.data.body.trim().size() >= 5
+        && !request.resource.data.body.matches('(?s).*\\n{4}.*')
+        && plain(request.resource.data.body)
+        && request.resource.data.body.size() <= 500
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() <= 12
+        && !request.resource.data.nickname.matches('(?s).*[\\n\\r].*')
+        && !request.resource.data.nickname.matches('(?is).*(운영자|관리자|admin).*')
+        && plain(request.resource.data.nickname)
+        && noContact(request.resource.data.body)
+        && noContact(request.resource.data.nickname)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
     match /{document=**} {
       allow read, write: if false;
     }

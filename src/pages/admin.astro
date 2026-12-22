@@ -71,6 +71,13 @@ const tools = [
       <article id="proposal-view"></article>
     </section>
 
+    <section class="panel no-print" aria-labelledby="suggest-h">
+      <div class="bar"><h2 id="suggest-h">제안 글</h2><button id="suggest-refresh" type="button" class="btn">새로 고침</button></div>
+      <p class="note">올라온 글은 바로 공개됩니다. 문제가 있는 글은 여기서 지우면 사이트에서 사라지고, 되돌릴 수 없습니다.</p>
+      <p id="suggest-status" class="status" role="status"></p>
+      <ul id="suggest-list"></ul>
+    </section>
+
     <section class="panel no-print">
       <h2>운영 도구</h2>
       <div class="tools">
@@ -105,7 +112,11 @@ const tools = [
   .btn { min-height: 48px; padding: .4rem 1.1rem; border: 1px solid var(--muted); border-radius: 10px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
   .btn.main { background: var(--brand); color: var(--brand-fg); border-color: var(--brand-fg); }
   .btn:disabled { opacity: .5; cursor: default; }
-  .status, .note { color: var(--muted); }
+  .status, .note, .post-meta { color: var(--muted); }
+  #suggest-list { list-style: none; padding: 0; margin: 0; }
+  #suggest-list li { padding: .8rem 0; border-top: 1px solid var(--border); word-break: keep-all; overflow-wrap: break-word; }
+  #suggest-list p { margin: 0 0 .4rem; }
+  .post-text { white-space: pre-wrap; }
   .status:empty { display: none; }
   .note { font-size: .9rem; }
   .self { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; align-items: center; margin: 1rem 0; }

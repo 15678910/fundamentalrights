@@ -4,7 +4,8 @@ import {
   GoogleAuthProvider, browserPopupRedirectResolver, connectAuthEmulator, deleteUser, inMemoryPersistence,
   initializeAuth, onAuthStateChanged, signInWithPopup, signOut,
 } from "firebase/auth";
-import { connectFirestoreEmulator, doc, getDoc, getFirestore, serverTimestamp, setDoc } from "firebase/firestore/lite";
+import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, limit, orderBy, query, serverTimestamp, setDoc } from "firebase/firestore/lite";
+import type { Post } from "../suggestions";
 import { firebase } from "../../data/participants";
 import { GOATCOUNTER_API } from "./stats";
 
@@ -42,6 +43,19 @@ export const loadToken = () => read("stats", "token");
 const stamp = () => ({ updatedAt: serverTimestamp(), updatedBy: auth.currentUser?.email ?? "" });
 export const saveProposal = (body: string) => setDoc(doc(db, "adminRoom", "proposal"), { body, ...stamp() });
 export const saveToken = (token: string) => setDoc(doc(db, "adminRoom", "stats"), { token, ...stamp() });
+
+/** 제안 글: 새 글부터 100개. 지우면 되돌릴 수 없다. */
+export async function loadSuggestions(): Promise<Post[]> {
+  const found = await getDocs(query(collection(db, "suggestions"), orderBy("createdAt", "desc"), limit(100)));
+  return found.docs.map((d) => ({
+    id: d.id,
+    topic: String(d.get("topic") ?? ""),
+    body: String(d.get("body") ?? ""),
+    nickname: String(d.get("nickname") ?? ""),
+    createdAt: d.get("createdAt")?.toDate().toISOString() ?? "",
+  }));
+}
+export const removeSuggestion = (id: string) => deleteDoc(doc(db, "suggestions", id));
 
 export class StatsError extends Error {
   constructor(readonly status: number) { super(`GoatCounter ${status}`); }

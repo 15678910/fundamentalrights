@@ -2,6 +2,7 @@
 import * as backend from "./backend";
 import { parseMarkdown, parseSpans } from "./markdown";
 import { isSelfExcluded, setSelfExcluded } from "./self";
+import { clearSuggestions, showSuggestions } from "./suggestions";
 import { axisMax, parseDaily, parsePages, pacer, parseRefs, parseTotal, rangeEnd, rangeStart, type DayCount, type NamedCount } from "./stats";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -27,6 +28,7 @@ function clearRoom() {
   $<HTMLInputElement>("token").value = "";
   $("editor").hidden = true;
   $("stats-body").hidden = true;
+  clearSuggestions();
 }
 
 function renderInline(parent: HTMLElement, text: string) {
@@ -188,6 +190,7 @@ async function enter(email: string) {
   renderProposal();
   renderSelf();
   void loadStats();
+  void showSuggestions();
 }
 
 /** 단추를 잠그고 실행한 뒤 결과를 알린다. */
