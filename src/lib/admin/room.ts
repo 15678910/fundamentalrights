@@ -1,6 +1,7 @@
 /** 관리자 방 화면 동작. 외부에서 온 글자(화면 제목·유입 주소·제안서)는 모두 textContent로만 넣는다. */
 import * as backend from "./backend";
 import { parseMarkdown, parseSpans } from "./markdown";
+import { isSelfExcluded, setSelfExcluded } from "./self";
 import { axisMax, parseDaily, parsePages, pacer, parseRefs, parseTotal, rangeEnd, rangeStart, type DayCount, type NamedCount } from "./stats";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -79,7 +80,7 @@ function renderChart(days: DayCount[]) {
     bar.style.height = `${(d.count / top) * 100}%`;
     slot.append(bar);
     slot.addEventListener("pointerenter", () => {
-      tip.textContent = `${dayLabel(d.day)} · ${fmt(d.count)}명`;
+      tip.textContent = `${dayLabel(d.day)} · ${fmt(d.count)}회`;
       tip.style.left = `${Math.min(88, Math.max(12, ((i + 0.5) / days.length) * 100))}%`;
       tip.hidden = false;
     });
@@ -107,6 +108,23 @@ function renderList(id: string, rows: NamedCount[]) {
   }) : [el("li", "", "아직 기록이 없습니다.")]));
 }
 
+const SELF_BLOCKED = "브라우저가 저장 기능을 막아 두어 이 설정을 쓸 수 없습니다.";
+
+/** 관리자 본인 방문을 세는지 보여 준다. 설정은 이 브라우저에만 남는다. */
+function renderSelf() {
+  const status = $("self-status");
+  const button = $("self-toggle");
+  try {
+    const off = isSelfExcluded(localStorage);
+    status.textContent = off
+      ? "이 브라우저의 방문은 세지 않습니다. 이미 센 방문은 그대로 남습니다."
+      : "이 브라우저의 방문도 방문 수에 들어갈 수 있습니다.";
+    button.textContent = off ? "이 브라우저의 방문 다시 세기" : "이 브라우저의 방문 세지 않기";
+  } catch {
+    status.textContent = SELF_BLOCKED;
+  }
+}
+
 const paced = pacer(700, 1500);
 
 async function loadStats() {
@@ -118,7 +136,7 @@ async function loadStats() {
     if (mine !== session) return;
     $<HTMLDetailsElement>("token-box").open = !token;
     if (!token) {
-      status.textContent = "통계 토큰을 저장하면 방문자 수가 여기에 나타납니다.";
+      status.textContent = "통계 토큰을 저장하면 방문 수가 여기에 나타납니다.";
       return;
     }
     const now = new Date();
@@ -168,6 +186,7 @@ async function enter(email: string) {
   $("room").hidden = false;
   $("who").textContent = email;
   renderProposal();
+  renderSelf();
   void loadStats();
 }
 
@@ -193,6 +212,14 @@ $("refresh").addEventListener("click", () => {
   void loadStats().finally(() => { b.disabled = false; });
 });
 $("print").addEventListener("click", () => window.print());
+$("self-toggle").addEventListener("click", () => {
+  try {
+    setSelfExcluded(localStorage, !isSelfExcluded(localStorage));
+    renderSelf();
+  } catch {
+    $("self-status").textContent = SELF_BLOCKED;
+  }
+});
 $("edit").addEventListener("click", () => {
   $<HTMLTextAreaElement>("proposal-text").value = proposal;
   $("editor").hidden = false;
