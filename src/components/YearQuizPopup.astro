@@ -1,5 +1,5 @@
 ---
-// 메인 페이지의 퀴즈 카드. 누르면(처음 들어왔을 때는 저절로) '올해의 기본권 소식'이 멀리서 다가오듯 커진 뒤,
+// 메인 페이지의 퀴즈 카드. 누르면(메인 페이지에 들어올 때는 저절로) '올해의 기본권 소식'이 멀리서 다가오듯 커진 뒤,
 // 뒤집혀 수준을 고르는 팝업이 된다.
 // 자바스크립트가 꺼져 있으면 카드는 퀴즈 페이지로 가는 보통 링크다.
 import { yearQuizzes, quizLevels, quizTitle } from "../data/year-quiz";
@@ -102,7 +102,6 @@ const quizUrl = `${import.meta.env.BASE_URL}year-quiz/${quiz.year}/`;
   const card = document.getElementById("yqp-card") as HTMLAnchorElement;
   const dialog = document.getElementById("yqp-dialog") as HTMLDialogElement;
   const flip = document.getElementById("yqp-flip") as HTMLElement;
-  const SEEN = "yq-popup-seen"; // 이번 방문에 이미 저절로 열렸는지(탭을 닫으면 지워진다)
   const HIDE = "yq-popup-hide"; // '오늘 그만 보기'를 누른 날짜
 
   const now = new Date();
@@ -115,9 +114,6 @@ const quizUrl = `${import.meta.env.BASE_URL}year-quiz/${quiz.year}/`;
   function open(byCard: boolean) {
     if (dialog.open) return;
     openedByCard = byCard;
-    try {
-      sessionStorage.setItem(SEEN, "1");
-    } catch {}
     dialog.showModal();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // 작게 시작해 가운데로 커지고(줌인), 읽을 틈을 준 뒤 뒤집힌다. 카드를 눌러 열었으면 이미 읽었으니 짧게 멈춘다.
@@ -171,10 +167,13 @@ const quizUrl = `${import.meta.env.BASE_URL}year-quiz/${quiz.year}/`;
     if (!canOpen || dialog.open) return;
     // 이미 다른 곳을 누르거나 입력하고 있으면 끼어들지 않는다.
     if (document.activeElement && document.activeElement !== document.body) return;
+    // '뒤로'로 돌아온 때는 방금 본 팝업이므로 다시 덮지 않는다. 그 밖에는 메인 페이지에 들어올 때마다 연다.
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (nav?.type === "back_forward") return;
     try {
-      if (localStorage.getItem(HIDE) === today || sessionStorage.getItem(SEEN)) return;
+      if (localStorage.getItem(HIDE) === today) return;
     } catch {
-      return; // 저장할 수 없으면 올 때마다 열리게 되므로 저절로 열지 않는다
+      return; // 저장할 수 없으면 '오늘 그만 보기'를 지킬 수 없으므로 저절로 열지 않는다
     }
     open(false);
   }
