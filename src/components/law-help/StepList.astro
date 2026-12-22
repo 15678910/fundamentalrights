@@ -1,0 +1,17 @@
+---
+import type { Step } from "../../data/law-help/types";
+interface Props { steps: Step[] }
+const { steps } = Astro.props;
+---
+{steps.map((s, i) => (
+  <details class="fold">
+    <summary>{i + 1}. {s.title}</summary>
+    <div>
+      <p><strong>{s.summary}</strong></p>
+      {s.time && <p class="lh-small">걸리는 시간: {s.time}</p>}
+      <ul class="lh-list">{s.details.map((d) => <li>{d}</li>)}</ul>
+      {s.docs.length > 0 && <><p><strong>필요한 서류</strong></p><ul class="lh-list">{s.docs.map((d) => <li>{d}</li>)}</ul></>}
+      {s.tips.length > 0 && <><p><strong>알아 두면 좋은 점</strong></p><ul class="lh-list">{s.tips.map((d) => <li>{d}</li>)}</ul></>}
+    </div>
+  </details>
+))}

@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LawNotice from "../../components/law-help/LawNotice.astro";
+import StepList from "../../components/law-help/StepList.astro";
+import { CIVIL_STEPS } from "../../data/law-help/steps-civil";
+import { CRIMINAL_STEPS } from "../../data/law-help/steps-criminal";
+import { ADMIN_STEPS } from "../../data/law-help/steps-admin";
+import "../../styles/law-help.css";
+const base = import.meta.env.BASE_URL;
+const PARTS = [
+  { id: "civil", name: "📄 민사소송", desc: "빌려준 돈, 밀린 임금, 보증금처럼 돈이나 권리를 상대방에게 청구할 때", steps: CIVIL_STEPS, calcs: [["civil", "민사 기한"], ["limitation", "소멸시효"], ["court-fee", "인지대"]] },
+  { id: "criminal", name: "🚓 형사 고소", desc: "범죄 피해를 입어 처벌을 요구할 때", steps: CRIMINAL_STEPS, calcs: [["criminal", "불기소 불복·공소시효"]] },
+  { id: "admin", name: "🏛️ 행정심판·행정소송", desc: "행정기관의 처분을 받아들이기 어려울 때", steps: ADMIN_STEPS, calcs: [["admin", "행정 불복 기한"]] },
+];
+---
+<BaseLayout title="단계별 절차 — 법률 도움" description="민사소송, 형사 고소, 행정심판·행정소송 절차를 단계별로 안내합니다.">
+  <div class="lh">
+    <p><a class="lh-tap" href={`${base}law-help`}>← 법률 도움</a></p>
+    <h1>🪜 단계별 절차</h1>
+    <p class="lh-lead">단계 이름을 누르면 할 일, 필요한 서류, 걸리는 시간이 펼쳐집니다.</p>
+    <nav class="lh-btns" aria-label="절차 고르기">
+      {PARTS.map((p) => <a class="lh-btn" href={`#${p.id}`}>{p.name}</a>)}
+    </nav>
+    {PARTS.map((p) => (
+      <section aria-labelledby={p.id}>
+        <h2 id={p.id}>{p.name} <span class="lh-small">{p.steps.length}단계</span></h2>
+        <p>{p.desc}</p>
+        <StepList steps={p.steps} />
+        <div class="lh-links">{p.calcs.map(([slug, name]) => <a href={`${base}law-help/calculators/${slug}`}>🧮 {name} 계산기</a>)}</div>
+      </section>
+    ))}
+    <LawNotice />
+  </div>
+</BaseLayout>

@@ -1,0 +1,10 @@
+---
+import { CONTACTS_CHECKED } from "../../data/law-help/contacts";
+import { formatDate } from "../../lib/law-help/format";
+const base = import.meta.env.BASE_URL;
+---
+<aside class="lh-notice">
+  <p><strong>법률 정보이며, 법률 조언이 아닙니다.</strong> {formatDate(CONTACTS_CHECKED)}에 확인한 법령을 기준으로 정리했습니다. 이후 바뀐 법이나 개별 사정에 따라 결과가 달라질 수 있습니다.</p>
+  <p>무료 법률상담 <a class="lh-tap" href="tel:132">대한법률구조공단 132</a> · 외국인 상담 <a class="lh-tap" href="tel:1345">1345</a> · <a class="lh-tap" href={`${base}law-help/contacts`}>상담 창구 모두 보기</a></p>
+  <p class="lh-small">화면을 다른 언어로 바꾸면 기계번역입니다. 날짜·금액·법률 용어가 틀리게 옮겨질 수 있으니, 1345에서 모국어로 확인할 수 있습니다.</p>
+</aside>

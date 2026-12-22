@@ -45,7 +45,7 @@ a { color: var(--accent); }
 
 .site-header { background: var(--brand); color: var(--brand-fg); }
 .site-header a { color: var(--brand-fg); }
-.header-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: .8rem 1rem; display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.header-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: .8rem 1rem; display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
 .brand { font-weight: 800; font-size: 1.45rem; text-decoration: none; line-height: 1.15; }
 .brand small { display: block; font-weight: 400; font-size: .82rem; opacity: .9; margin-top: 2px; }
 .header-right { display: flex; align-items: center; gap: .6rem; }
@@ -66,10 +66,10 @@ a { color: var(--accent); }
 body { top: 0 !important; overflow-anchor: none; }
 @media (max-width: 1100px) { .header-lang span { display: none; } }
 .tabs { display: flex; gap: .1rem; flex-wrap: nowrap; margin: 0 0 0 auto; }
-.tabs a { text-decoration: none; padding: .45rem .5rem; border-radius: 8px; font-weight: 600; font-size: .95rem; white-space: nowrap; }
+.tabs a { text-decoration: none; padding: .45rem .38rem; border-radius: 8px; font-weight: 600; font-size: .95rem; white-space: nowrap; }
 .tabs a:hover { background: var(--bg); color: var(--fg); }
 .nav-drop { position: relative; }
-.nav-drop summary { list-style: none; cursor: pointer; padding: .45rem .5rem; border-radius: 8px; font-weight: 600; font-size: .95rem; white-space: nowrap; }
+.nav-drop summary { list-style: none; cursor: pointer; padding: .45rem .38rem; border-radius: 8px; font-weight: 600; font-size: .95rem; white-space: nowrap; }
 .nav-drop summary::-webkit-details-marker { display: none; }
 .nav-drop summary:hover, .nav-drop[open] summary { background: var(--bg); color: var(--fg); }
 .nav-drop-panel {

@@ -69,6 +69,16 @@ const hasSidebar = Astro.slots.has("sidebar");
             <a href={`${base}issues`}>💬 쟁점</a>
           </div>
         </details>
+        <details class="nav-drop">
+          <summary>법률 도움 ▾</summary>
+          <div class="nav-drop-panel">
+            <a href={`${base}law-help`}>⚖️ 법률 도움 첫 화면</a>
+            <a href={`${base}law-help/steps`}>🪜 단계별 절차</a>
+            <a href={`${base}law-help/calculators`}>🧮 기한·비용 계산기</a>
+            <a href={`${base}law-help/search`}>🔎 법령·판례 찾기</a>
+            <a href={`${base}law-help/contacts`}>📞 무료 상담 창구</a>
+          </div>
+        </details>
         <a href={`${base}sdgs`}>SDGs</a>
         <a href={`${base}children`}>어린이 권리</a>
         <a href={`${base}glossary`}>용어사전</a>

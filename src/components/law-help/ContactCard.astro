@@ -1,0 +1,18 @@
+---
+import type { Contact } from "../../data/law-help/contacts";
+interface Props { contact: Contact }
+const { contact: c } = Astro.props;
+---
+<li class="lh-card" data-audiences={c.audiences.join(" ")}>
+  <h3>{c.name}</h3>
+  <p>{c.help}</p>
+  <p class="lh-small">
+    운영시간: {c.hours ?? "공식 누리집에서 확인할 수 있습니다"}
+    {c.languages && <><br />언어: {c.languages}</>}
+    {c.note && <><br />{c.note}</>}
+  </p>
+  <div class="lh-btns">
+    <a class="lh-btn primary" href={`tel:${c.phone}`} aria-label={`${c.name} ${c.phone}에 전화 걸기`}>📞 {c.phone}</a>
+    <a class="lh-btn" href={c.site} target="_blank" rel="noopener noreferrer" aria-label={`${c.name} 누리집, 새 창`}>누리집 ↗</a>
+  </div>
+</li>

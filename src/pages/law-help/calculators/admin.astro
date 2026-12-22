@@ -1,0 +1,84 @@
+---
+import CalcLayout from "../../../components/law-help/CalcLayout.astro";
+import DateField from "../../../components/law-help/DateField.astro";
+import { ADMIN_CLAIMS, ADMIN_KINDS } from "../../../data/law-help/text-admin";
+const base = import.meta.env.BASE_URL;
+---
+<CalcLayout slug="admin" intro="행정기관의 처분에 불복하는 방법은 행정심판과 행정소송이 있고, 두 기한이 동시에 진행됩니다. 날짜를 넣으면 각각의 마감일을 볼 수 있습니다.">
+  <form class="lh-form" id="calc">
+    <div class="lh-field">
+      <label for="kind">처분 종류</label>
+      <select id="kind">{Object.entries(ADMIN_KINDS).map(([k, t]) => <option value={k}>{t}</option>)}</select>
+    </div>
+    <div class="lh-field">
+      <label for="claim">무엇을 다투는지</label>
+      <span class="lh-help" id="claim-help">대부분 ‘취소’입니다. 무효는 잘못이 중대하고 명백할 때만 인정되며, 판례로 판단되는 영역입니다.</span>
+      <select id="claim" aria-describedby="claim-help">{Object.entries(ADMIN_CLAIMS).map(([k, t]) => <option value={k}>{t}</option>)}</select>
+    </div>
+    <DateField id="known" label="처분이 있음을 알게 된 날" help="보통 통지서를 받은 날입니다. 받은 날을 증명할 수 있도록 봉투를 보관하는 편이 좋습니다." />
+    <DateField id="made" label="처분이 있었던 날" help="처분서에 적힌 날짜입니다." />
+    <label class="lh-choice"><input type="checkbox" id="not-notified" /> 행정청이 청구기간을 알려 주지 않았습니다</label>
+    <div class="lh-field">
+      <label for="noticed">행정청이 알린 청구기간 (일)</label>
+      <span class="lh-help" id="noticed-help">90일보다 길게 잘못 알린 경우에만 적습니다. 90일이거나 더 짧으면 비워 둘 수 있습니다.</span>
+      <input id="noticed" type="number" min="91" max="3650" inputmode="numeric" aria-describedby="noticed-help" />
+    </div>
+    <label class="lh-choice"><input type="checkbox" id="appealed" /> 이미 행정심판 재결(소청·심사·심판 결정)을 받았습니다</label>
+    <div id="ruling" hidden>
+      <DateField id="served" label="재결서(결정서)를 받은 날" />
+      <DateField id="ruled" label="재결(결정)이 있은 날" />
+    </div>
+  </form>
+  <div id="result"></div>
+  <p><a class="lh-tap" href={`${base}law-help/steps#admin`}>행정심판·행정소송 절차 보기 →</a></p>
+</CalcLayout>
+<script>
+  import { buildAdminDeadlineReport, type AdminRouteResult, type Limit, type ClaimType, type DispositionKind } from "../../../lib/law-help/admin-deadline";
+  import { ADMIN_APPEALS, ADMIN_LIMITS, ADMIN_STATUS, ADMIN_SUIT, ADMIN_WARNINGS } from "../../../data/law-help/text-admin";
+  import { formatDate, formatDday, todayIso } from "../../../lib/law-help/format";
+  import { bindCalculator, el, input, list, select } from "../../../lib/law-help/dom";
+  const byId = (id: string) => document.getElementById(id)!;
+  const day = (id: string) => input(id).value || undefined;
+  function limitText(l: Limit) {
+    const moved = l.movedFrom ? `, 원래 말일 ${formatDate(l.movedFrom)}이 주말이라 다음 월요일로 계산` : "";
+    return `${ADMIN_LIMITS[l.key]}: ${formatDate(l.date)} (${l.statute}${moved})`;
+  }
+  function card(r: AdminRouteResult, kind: DispositionKind) {
+    return el("div", "lh-result",
+      el("h3", "", r.key === "suit" ? ADMIN_SUIT : ADMIN_APPEALS[kind]),
+      r.deadline && el("p", "lh-big", `${formatDate(r.deadline)}까지`),
+      el("p", "lh-status", r.daysLeft !== null && el("span", "lh-tag", formatDday(r.daysLeft)), ` ${r.daysLeft === 0 ? "오늘이 마지막 날입니다" : ADMIN_STATUS[r.status]}`),
+      r.status === "needStart" && el("p", "", r.key === "adminAppeal" || !input("appealed").checked
+        ? "‘처분이 있음을 알게 된 날’부터 90일이 먼저 끝날 수 있습니다. 아래는 가장 늦은 한도일 뿐 마감일이 아닐 수 있습니다."
+        : "‘재결서(결정서)를 받은 날’부터 90일이 먼저 끝날 수 있습니다. 아래는 가장 늦은 한도일 뿐 마감일이 아닐 수 있습니다."),
+      r.limits.length > 1 && el("p", "", "아래 기한이 함께 적용되며, 먼저 오는 날이 마감입니다."),
+      r.limits.length > 0 && el("ul", "lh-list", ...r.limits.map((l) => el("li", "", limitText(l), l.key === r.binding && el("strong", "", " ← 이 날이 마감입니다")))),
+      el("p", "lh-small", `근거: ${r.statute}`));
+  }
+  bindCalculator(byId("calc") as HTMLFormElement, byId("result"), () => {
+    const appealed = input("appealed").checked;
+    byId("ruling").hidden = !appealed;
+    const noticed = Number(input("noticed").value);
+    const kind = select("kind").value as DispositionKind;
+    const report = buildAdminDeadlineReport({
+      today: todayIso(),
+      kind,
+      claimType: select("claim").value as ClaimType,
+      knownDate: day("known"),
+      dispositionDate: day("made"),
+      noticedPeriodDays: Number.isInteger(noticed) && noticed > 90 && noticed <= 3650 ? noticed : undefined,
+      periodNotNotified: input("not-notified").checked,
+      wentThroughAppeal: appealed,
+      rulingServedDate: appealed ? day("served") : undefined,
+      rulingDate: appealed ? day("ruled") : undefined,
+    });
+    return [
+      report.mandatoryPreAppeal && !appealed && el("div", "lh-notice", el("p", "", el("strong", "", `${ADMIN_APPEALS[kind]} 절차를 먼저 거쳐야 합니다. `), `바로 소송을 내면 각하될 수 있고, 그사이 이 절차의 기간이 지날 수 있습니다. ${report.mandatoryPreAppealStatute ?? ""}`)),
+      report.outsideAdminAppealAct && el("div", "lh-notice", el("p", "", el("strong", "", "「행정심판법」이 적용되지 않는 처분입니다. "), `${kind === "publicOfficer" ? "소청심사" : "심사청구·심판청구"}라는 별도 절차가 있으며, 처분서의 불복 방법 안내에서 확인할 수 있습니다. ${report.altStatute ?? ""}`)),
+      ...report.routes.filter((r) => !(appealed && r.key === "adminAppeal")).map((r) => card(r, kind)),
+      appealed && !report.outsideAdminAppealAct && el("p", "", "재결을 받은 뒤에는 같은 처분에 대해 다시 행정심판을 청구할 수 없습니다(행정심판법 제51조)."),
+      el("h3", "", "함께 알아 둘 점"),
+      list(report.warnings.map((w) => ADMIN_WARNINGS[w])),
+    ];
+  });
+</script>

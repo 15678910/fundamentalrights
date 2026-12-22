@@ -1,0 +1,9 @@
+---
+interface Props { id: string; label: string; help?: string }
+const { id, label, help } = Astro.props;
+---
+<div class="lh-field">
+  <label for={id}>{label}</label>
+  {help && <span class="lh-help" id={`${id}-help`}>{help}</span>}
+  <input id={id} type="date" min="1950-01-01" max="2100-12-31" aria-describedby={help ? `${id}-help` : undefined} />
+</div>

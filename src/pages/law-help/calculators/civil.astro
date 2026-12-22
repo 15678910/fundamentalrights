@@ -1,0 +1,59 @@
+---
+import CalcLayout from "../../../components/law-help/CalcLayout.astro";
+import DateField from "../../../components/law-help/DateField.astro";
+import { CIVIL_CHECKS, CIVIL_TEXT } from "../../../data/law-help/text-civil";
+const base = import.meta.env.BASE_URL;
+---
+<CalcLayout slug="civil" intro="법원에서 서류를 받은 날을 넣으면 답변서, 이의신청, 항소, 상고를 언제까지 내야 하는지 볼 수 있습니다.">
+  <form class="lh-form" id="calc">
+    <div class="lh-field">
+      <label for="kind">무엇을 내려고 하는지</label>
+      <select id="kind">{Object.entries(CIVIL_TEXT).map(([k, t]) => <option value={k}>{t!.label}</option>)}</select>
+    </div>
+    <DateField id="start" label="서류를 받은 날" />
+  </form>
+  <div id="result"></div>
+
+  <h2>기한을 이미 놓쳤다면</h2>
+  <p>송달이 잘못된 경우처럼 책임질 수 없는 사유로 불변기간을 지키지 못했다면, 그 사유가 없어진 날부터 2주(외국에 있었으면 30일) 안에 놓친 행위를 보완할 수 있습니다(민사소송법 제173조). 인정할지는 법원이 판단합니다.</p>
+  <form class="lh-form" id="late">
+    <DateField id="reason" label="그 사유가 없어진 날" />
+    <label class="lh-choice"><input type="checkbox" id="abroad" /> 사유가 없어졌을 때 외국에 있었습니다</label>
+  </form>
+  <div id="late-result"></div>
+
+  <h2>함께 확인할 점</h2>
+  <ul class="lh-list">{CIVIL_CHECKS.map((c) => <li>{c}</li>)}</ul>
+  <p><a class="lh-tap" href={`${base}law-help/steps#civil`}>민사소송 절차 보기 →</a></p>
+</CalcLayout>
+<script>
+  import { calcDeadline, calcSupplementDeadline, type DeadlineResult, type ProcedureKey } from "../../../lib/law-help/civil-deadline";
+  import { CIVIL_TEXT } from "../../../data/law-help/text-civil";
+  import { formatDate, formatDday, todayIso } from "../../../lib/law-help/format";
+  import { bindCalculator, el, input, select } from "../../../lib/law-help/dom";
+  function box(r: DeadlineResult) {
+    const p = r.procedure;
+    return el("div", "lh-result",
+      el("p", "", "제출 마감"),
+      el("p", "lh-big", formatDate(r.deadline)),
+      el("p", "lh-status", el("span", "lh-tag", formatDday(r.daysLeft)), r.expired ? " 기한이 지난 것으로 보입니다." : r.daysLeft === 0 ? " 오늘이 마지막 날입니다." : ` ${r.daysLeft}일 남았습니다.`),
+      el("p", "", `기간: ${p.amount}${p.unit === "week" ? "주" : "일"}${p.strict ? " · 불변기간(법원이 늘려 줄 수 없습니다)" : ""} · ${p.statute}`),
+      r.movedForWeekend && el("p", "", `계산상 만료일(${formatDate(r.rawDeadline)})이 주말이라 다음 월요일로 계산했습니다(민법 제161조).`));
+  }
+  const byId = (id: string) => document.getElementById(id)!;
+  const label = document.querySelector<HTMLLabelElement>('label[for="start"]')!;
+  bindCalculator(byId("calc") as HTMLFormElement, byId("result"), () => {
+    const key = select("kind").value as ProcedureKey;
+    const text = CIVIL_TEXT[key]!;
+    label.textContent = text.trigger;
+    const about = [el("p", "", text.note), el("p", "", el("strong", "", "기한을 넘기면: "), text.consequence)];
+    const start = input("start").value;
+    if (!start) return [...about, el("p", "lh-empty", "날짜를 입력하면 결과가 나옵니다.")];
+    return [box(calcDeadline(key, start, todayIso())), start > todayIso() && el("p", "lh-status", "입력한 날짜가 오늘 이후입니다. 날짜를 잘못 적었는지 확인할 수 있습니다."), ...about];
+  });
+  bindCalculator(byId("late") as HTMLFormElement, byId("late-result"), () => {
+    const date = input("reason").value;
+    if (!date) return [];
+    return [box(calcSupplementDeadline(date, todayIso(), input("abroad").checked)), date > todayIso() && el("p", "lh-status", "입력한 날짜가 오늘 이후입니다. 날짜를 잘못 적었는지 확인할 수 있습니다."), el("p", "lh-small", "이 기간도 지나면 보완할 수 없습니다. 132에서 인정될 수 있는 사유인지 물어볼 수 있습니다.")];
+  });
+</script>

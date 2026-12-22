@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LawNotice from "./LawNotice.astro";
+import { CALCULATORS, findCalculator } from "../../data/law-help/calculators";
+import "../../styles/law-help.css";
+interface Props { slug: string; intro: string }
+const { slug, intro } = Astro.props;
+const info = findCalculator(slug);
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title={`${info.name} 계산기 — 법률 도움`} description={info.desc}>
+  <div class="lh">
+    <p><a class="lh-tap" href={`${base}law-help/calculators`}>← 계산기 목록</a></p>
+    <h1>{info.icon} {info.name} 계산기</h1>
+    <p class="lh-lead">{intro}</p>
+    <p class="lh-small">🔒 입력한 값은 이 기기 안에서만 계산하며, 저장하거나 어디로 보내지 않습니다.</p>
+    <slot />
+    <noscript><p class="lh-notice">이 계산기는 자바스크립트를 켜야 쓸 수 있습니다. 대한법률구조공단 132에서 전화로 확인할 수 있습니다.</p></noscript>
+    <h2>다른 계산기</h2>
+    <div class="lh-links">
+      {CALCULATORS.filter((c) => c.slug !== slug).map((c) => <a href={`${base}law-help/calculators/${c.slug}`}>{c.icon} {c.name}</a>)}
+    </div>
+    <LawNotice />
+  </div>
+</BaseLayout>

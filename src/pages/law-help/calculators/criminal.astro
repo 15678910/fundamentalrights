@@ -1,0 +1,128 @@
+---
+import CalcLayout from "../../../components/law-help/CalcLayout.astro";
+import DateField from "../../../components/law-help/DateField.astro";
+import { CRIME_PRESETS } from "../../../lib/law-help/prosecution-deadline";
+const base = import.meta.env.BASE_URL;
+---
+<CalcLayout slug="criminal" intro="검사가 재판에 넘기지 않기로 한 결정(불기소)에 불복하는 기한과, 공소시효가 끝나는 날을 볼 수 있습니다.">
+  <form class="lh-form" id="calc">
+    <fieldset>
+      <legend>사건에서의 지위</legend>
+      <label class="lh-choice"><input type="radio" name="standing" value="고소인" checked /> 고소인 (피해자 등 고소할 권리가 있는 사람)</label>
+      <label class="lh-choice"><input type="radio" name="standing" value="고발인" /> 고발인 (피해자가 아닌 제3자)</label>
+    </fieldset>
+    <label class="lh-choice" id="abuse-box" hidden><input type="checkbox" id="abuse" /> 직권남용·불법체포·폭행 가혹행위·피의사실공표 사건입니다 (형법 제123조~제126조)</label>
+    <div class="lh-field">
+      <label for="crime">죄명</label>
+      <select id="crime">
+        <option value="">고르지 않음</option>
+        {CRIME_PRESETS.map((c, i) => <option value={i}>{c.label}</option>)}
+        <option value="custom">목록에 없음 (법정형을 직접 입력)</option>
+      </select>
+    </div>
+    <div class="lh-field" id="maxkind-box" hidden>
+      <label for="maxkind">법에 정해진 가장 무거운 형</label>
+      <select id="maxkind">
+        <option value="years">기간이 정해진 징역·금고</option>
+        <option value="life">무기징역·무기금고</option>
+        <option value="death">사형</option>
+      </select>
+    </div>
+    <div class="lh-field" id="max-box" hidden>
+      <label for="max">법에 정해진 징역·금고의 가장 긴 기간 (년)</label>
+      <span class="lh-help" id="max-help">예: “7년 이하의 징역”이면 7. 법령 찾기에서 해당 조문을 볼 수 있습니다.</span>
+      <input id="max" type="number" min="1" max="50" inputmode="numeric" aria-describedby="max-help" />
+    </div>
+    <div id="sex-box" hidden>
+      <DateField id="birth" label="피해자의 생년월일" help="미성년자일 때 입은 피해는 성년이 된 날부터 시효를 셉니다. 입력한 날짜는 어디에도 보내지 않습니다." />
+      <label class="lh-choice"><input type="checkbox" id="evidence" /> DNA처럼 죄를 증명할 과학적 증거가 있습니다</label>
+      <label class="lh-choice"><input type="checkbox" id="under13" /> 피해자가 13세 미만이거나 장애가 있습니다</label>
+    </div>
+    <DateField id="end" label="범죄가 끝난 날" />
+    <DateField id="notice" label="불기소 처분을 통지받은 날" />
+    <DateField id="appeal" label="항고한 날 (항고했다면)" />
+    <DateField id="dismissed" label="항고기각 통지를 받은 날 (받았다면)" />
+  </form>
+  <div id="result"></div>
+  <p class="lh-small">경찰의 불송치 결정에 대한 이의신청은 이 계산기에 들어 있지 않습니다. 절차 안내에서 볼 수 있습니다.</p>
+  <p><a class="lh-tap" href={`${base}law-help/steps#criminal`}>형사 고소 절차 보기 →</a></p>
+</CalcLayout>
+<script>
+  import { buildDeadlineReport, CRIME_PRESETS, type RouteResult, type RouteStatus, type Standing, type StatutoryMax } from "../../../lib/law-help/prosecution-deadline";
+  import { formatDate, formatDday, todayIso } from "../../../lib/law-help/format";
+  import { bindCalculator, el, input, list, select } from "../../../lib/law-help/dom";
+  const byId = (id: string) => document.getElementById(id)!;
+  const day = (id: string) => input(id).value || undefined;
+  const form = byId("calc") as HTMLFormElement;
+  const STATUS: Record<RouteStatus, string> = {
+    open: "지금 신청할 수 있습니다",
+    notYet: "아직 요건이 갖춰지지 않았습니다",
+    expired: "기한이 지났습니다",
+    done: "이미 신청한 절차입니다",
+    unavailable: "해당하지 않습니다",
+    notCalculated: "이 계산기가 계산하지 않습니다",
+    needInput: "날짜를 입력하면 계산합니다",
+  };
+  function card(r: RouteResult) {
+    return el("div", "lh-result",
+      el("h3", "", r.label),
+      r.deadline && el("p", "lh-big", `${formatDate(r.deadline)}까지`),
+      el("p", "lh-status", r.daysLeft !== null && el("span", "lh-tag", formatDday(r.daysLeft)), ` ${STATUS[r.status]}`),
+      r.opensOn && el("p", "", `신청할 수 있게 되는 날: ${formatDate(r.opensOn)}`),
+      el("p", "", r.note),
+      el("p", "lh-small", `근거: ${r.statute}`));
+  }
+  bindCalculator(form, byId("result"), () => {
+    const standing = form.querySelector<HTMLInputElement>('input[name="standing"]:checked')!.value as Standing;
+    const crime = select("crime").value;
+    const custom = crime === "custom";
+    const preset = crime === "" || custom ? undefined : CRIME_PRESETS[Number(crime)];
+    byId("abuse-box").hidden = standing !== "고발인";
+    const maxKind = select("maxkind").value;
+    byId("maxkind-box").hidden = !custom;
+    byId("max-box").hidden = !custom || maxKind !== "years";
+    byId("sex-box").hidden = !preset?.sexCrime;
+    const max = input("max");
+    const years = Number(max.value);
+    const yearsOk = Number.isInteger(years) && years >= 1 && years <= 50;
+    const yearsBad = custom && maxKind === "years" && !yearsOk && (max.value !== "" || max.validity.badInput);
+    const customMax: StatutoryMax | undefined = !custom ? undefined
+      : maxKind === "life" || maxKind === "death" ? maxKind
+      : yearsOk ? years : undefined;
+    const r = buildDeadlineReport({
+      today: todayIso(),
+      crimeEndDate: day("end"),
+      statutoryMax: preset?.max ?? customMax,
+      dispositionNoticeDate: day("notice"),
+      appealDate: day("appeal"),
+      appealDismissedDate: day("dismissed"),
+      standing,
+      isAbuseOfAuthorityCrime: standing === "고발인" && input("abuse").checked,
+      preset,
+      sexCrime: preset?.sexCrime
+        ? { victimBirthDate: day("birth"), scientificEvidence: input("evidence").checked, under13OrDisabled: input("under13").checked }
+        : undefined,
+    });
+    const l = r.limitation;
+    return [
+      el("div", "lh-result",
+        el("h3", "", "공소시효"),
+        preset && el("p", "", `${preset.label} · ${preset.article} · ${preset.penalty}`),
+        l.excluded
+          ? el("p", "lh-big", "공소시효가 적용되지 않는 죄입니다")
+          : r.expiry
+            ? el("p", "lh-big", `${formatDate(r.expiry)}에 끝납니다`)
+            : el("p", "lh-empty", l.oldLaw
+              ? "2007년 12월 21일 전에 저지른 죄에는 옛 공소시효가 적용되어 이 계산기로 계산하지 않습니다."
+              : yearsBad
+                ? "징역·금고 기간을 1부터 50 사이의 숫자로 적으면 계산합니다. 무기징역이나 사형까지 정해진 죄는 ‘가장 무거운 형’에서 고를 수 있습니다."
+                : "죄명과 범죄가 끝난 날을 입력하면 계산합니다."),
+        !l.excluded && r.expiryDaysLeft !== null && el("p", "lh-status", el("span", "lh-tag", formatDday(r.expiryDaysLeft)), r.expired ? " 공소시효가 지난 것으로 보입니다." : "", l.years ? ` 시효 기간 ${l.years}년` : ""),
+        l.exclusionStatute && el("p", "lh-small", `근거: ${l.exclusionStatute}`),
+        preset?.caution && el("p", "", preset.caution)),
+      ...r.routes.map(card),
+      el("h3", "", "함께 알아 둘 점"),
+      list(r.warnings),
+    ];
+  });
+</script>

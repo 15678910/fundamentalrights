@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LawNotice from "../../components/law-help/LawNotice.astro";
+import { SEARCH_TOPICS } from "../../data/law-help/search-topics";
+import { MAX_QUERY } from "../../lib/law-help/search-links";
+import "../../styles/law-help.css";
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title="법령·판례 찾기 — 법률 도움" description="국가법령정보센터에서 법령과 판례를 검색합니다.">
+  <div class="lh">
+    <p><a class="lh-tap" href={`${base}law-help`}>← 법률 도움</a></p>
+    <h1>🔎 법령·판례 찾기</h1>
+    <p class="lh-lead">법제처가 운영하는 국가법령정보센터(law.go.kr)의 검색 결과를 새 창으로 엽니다.</p>
+    <form class="lh-form" id="search-form">
+      <div class="lh-field">
+        <label for="q">검색어</label>
+        <span class="lh-help" id="q-help">법 이름이나 짧은 낱말이 잘 찾아집니다. 예: 임금, 농지, 장애인차별</span>
+        <input id="q" type="search" maxlength={MAX_QUERY} autocomplete="off" aria-describedby="q-help q-privacy" />
+      </div>
+      <div class="lh-btns">
+        <button class="lh-btn primary" type="submit" data-kind="law">법령 찾기 ↗</button>
+        <button class="lh-btn" type="submit" data-kind="case">판례 찾기 ↗</button>
+      </div>
+      <p id="q-status" role="status"></p>
+      <p class="lh-small" id="q-privacy">입력한 검색어는 국가법령정보센터로 전달됩니다. 이름, 전화번호, 사건 내용 같은 개인정보는 넣지 않는 편이 안전합니다.</p>
+    </form>
+    <h2>자주 찾는 주제</h2>
+    <p>누르면 검색어 칸에 들어갑니다.</p>
+    {SEARCH_TOPICS.map((t) => (
+      <div role="group" aria-label={`${t.label} 주제`}>
+        <strong>{t.label}</strong>
+        <div class="lh-btns">{t.queries.map((q) => <button class="lh-btn" type="button" data-query={q}>{q}</button>)}</div>
+      </div>
+    ))}
+    <LawNotice />
+  </div>
+</BaseLayout>
+<script>
+  import { caseSearchUrl, lawSearchUrl, normalizeQuery } from "../../lib/law-help/search-links";
+  const form = document.getElementById("search-form") as HTMLFormElement;
+  const q = document.getElementById("q") as HTMLInputElement;
+  const status = document.getElementById("q-status")!;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const query = normalizeQuery(q.value);
+    if (!query) {
+      status.textContent = "검색어를 입력하면 찾을 수 있습니다.";
+      q.focus();
+      return;
+    }
+    status.textContent = "";
+    const kind = ((e as SubmitEvent).submitter as HTMLElement | null)?.dataset.kind;
+    window.open(kind === "case" ? caseSearchUrl(query) : lawSearchUrl(query), "_blank", "noopener,noreferrer");
+  });
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-query]")) {
+    b.addEventListener("click", () => {
+      q.value = b.dataset.query ?? "";
+      status.textContent = `“${q.value}”을(를) 넣었습니다. 법령 또는 판례를 고를 수 있습니다.`;
+      q.focus();
+    });
+  }
+</script>

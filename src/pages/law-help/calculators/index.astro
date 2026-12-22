@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import LawNotice from "../../../components/law-help/LawNotice.astro";
+import { CALCULATORS } from "../../../data/law-help/calculators";
+import "../../../styles/law-help.css";
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title="기한·비용 계산기 — 법률 도움" description="임금체불, 민사·행정 기한, 공소시효, 소멸시효, 인지대 계산기">
+  <div class="lh">
+    <p><a class="lh-tap" href={`${base}law-help`}>← 법률 도움</a></p>
+    <h1>🧮 기한·비용 계산기</h1>
+    <p class="lh-lead">법에 정해진 기한은 하루만 넘겨도 되돌리기 어려울 수 있습니다. 상황에 맞는 계산기를 고를 수 있습니다.</p>
+    <div class="lh-grid">
+      {CALCULATORS.map((c) => <a class="lh-card lift" href={`${base}law-help/calculators/${c.slug}`}><strong>{c.icon} {c.name}</strong><p>{c.desc}</p></a>)}
+    </div>
+    <LawNotice />
+  </div>
+</BaseLayout>

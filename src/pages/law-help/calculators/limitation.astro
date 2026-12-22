@@ -1,0 +1,42 @@
+---
+import CalcLayout from "../../../components/law-help/CalcLayout.astro";
+import DateField from "../../../components/law-help/DateField.astro";
+import { LIMITATIONS } from "../../../lib/law-help/limitation";
+---
+<CalcLayout slug="limitation" intro="권리를 오래 행사하지 않으면 청구할 수 없게 됩니다(소멸시효). 청구 종류와 날짜를 넣으면 마지막 날을 볼 수 있습니다.">
+  <form class="lh-form" id="calc">
+    <div class="lh-field">
+      <label for="kind">무엇을 청구하는지</label>
+      <select id="kind">{LIMITATIONS.map((l) => <option value={l.id}>{l.label}</option>)}</select>
+    </div>
+    <DateField id="start" label="시작하는 날" help="시효를 세기 시작하는 날입니다." />
+  </form>
+  <div id="result"></div>
+  <ul class="lh-list">
+    <li>소송, 지급명령 신청, 압류, 상대방이 빚을 인정한 일 등이 있으면 시효가 멈추거나 처음부터 다시 셀 수 있습니다.</li>
+    <li>내용증명으로 요구한 경우에는 6개월 안에 소송 등을 해야 효력이 이어집니다(민법 제174조).</li>
+    <li>마지막 날이 토요일이나 일요일이면 다음 월요일로 계산했습니다(민법 제161조). 공휴일은 반영하지 않았으므로 여유 있게 준비하는 편이 안전합니다.</li>
+    <li>실제로 시효가 끝났는지는 사정에 따라 다르게 판단될 수 있습니다. 지난 것으로 나와도 132에서 확인할 수 있습니다.</li>
+  </ul>
+</CalcLayout>
+<script>
+  import { calcLimitation, findLimitation } from "../../../lib/law-help/limitation";
+  import { formatDate, formatDday, todayIso } from "../../../lib/law-help/format";
+  import { bindCalculator, el, input, select } from "../../../lib/law-help/dom";
+  const label = document.querySelector<HTMLLabelElement>('label[for="start"]')!;
+  bindCalculator(document.getElementById("calc") as HTMLFormElement, document.getElementById("result")!, () => {
+    const item = findLimitation(select("kind").value);
+    label.textContent = item.startLabel;
+    const about = el("p", "", `${item.description} (${item.legalBasis})`);
+    const start = input("start").value;
+    if (!start) return [about, el("p", "lh-empty", "날짜를 입력하면 결과가 나옵니다.")];
+    const r = calcLimitation(item.id, start, todayIso());
+    return [
+      el("div", "lh-result",
+        el("p", "", `${item.label} 청구의 마지막 날`),
+        el("p", "lh-big", formatDate(r.expiry)),
+        el("p", "lh-status", el("span", "lh-tag", formatDday(r.daysLeft)), r.expired ? " 시효가 지난 것으로 보입니다." : r.daysLeft === 0 ? " 오늘이 마지막 날입니다." : ` ${r.daysLeft}일 남았습니다.`)),
+      about,
+    ];
+  });
+</script>

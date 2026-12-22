@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LawNotice from "../../components/law-help/LawNotice.astro";
+import { AUDIENCES } from "../../data/law-help/audiences";
+import { findCalculator } from "../../data/law-help/calculators";
+import { lawUrl } from "../../lib/law-help/search-links";
+import "../../styles/law-help.css";
+const base = import.meta.env.BASE_URL;
+const STEP_NAMES = { civil: "민사소송 절차", criminal: "형사 고소 절차", admin: "행정심판·행정소송 절차" };
+const FEATURES = [
+  { href: "steps", icon: "🪜", name: "단계별 절차", desc: "민사·형사·행정 절차를 순서대로" },
+  { href: "calculators", icon: "🧮", name: "기한·비용 계산기", desc: "청구 기한, 시효, 인지대" },
+  { href: "search", icon: "🔎", name: "법령·판례 찾기", desc: "국가법령정보센터에서 검색" },
+  { href: "contacts", icon: "📞", name: "무료 상담 창구", desc: "전화로 물어볼 수 있는 공공기관" },
+];
+---
+<BaseLayout title="법률 도움" description="노동자·농민·장애인·이주민을 위한 무료 법률 정보: 절차 안내, 기한 계산기, 법령 찾기, 상담 창구">
+  <div class="lh">
+    <h1>⚖️ 법률 도움</h1>
+    <p class="lh-lead">변호사 없이 문제를 풀어야 할 때 필요한 절차, 기한, 법령, 상담 창구를 모았습니다. 모두 무료이고 가입이 필요 없습니다.</p>
+
+    <h2>나에게 맞는 안내</h2>
+    <ul class="lh-grid">
+      {AUDIENCES.map((a) => (
+        <li class="lh-card" id={a.id}>
+          <h3>{a.icon} {a.name}</h3>
+          <ul class="lh-list">{a.situations.map((s) => <li>{s}</li>)}</ul>
+          <p><strong>절차</strong></p>
+          {a.steps.map((s) => <p><a class="lh-tap" href={`${base}law-help/steps#${s.id}`}>{STEP_NAMES[s.id]}</a><br /><span class="lh-small">{s.why}</span></p>)}
+          <p><strong>계산기</strong></p>
+          <div class="lh-links">{a.calculators.map((c) => <a href={`${base}law-help/calculators/${c}`}>{findCalculator(c).name}</a>)}</div>
+          <p><strong>관련 법령</strong> <span class="lh-small">(새 창)</span></p>
+          <div class="lh-links">{a.laws.map((l) => <a href={lawUrl(l)} target="_blank" rel="noopener noreferrer">{l}</a>)}</div>
+          <div class="lh-btns"><a class="lh-btn primary" href={`${base}law-help/contacts?for=${a.id}`}>📞 {a.name} 상담 창구</a></div>
+          {a.id === "migrant" && <p class="lh-small">⚠️ 이 사이트의 다른 언어 화면은 기계번역이라 틀릴 수 있습니다. <a class="lh-tap" href="tel:1345">1345</a>에서 20개 언어로 물어볼 수 있습니다.</p>}
+        </li>
+      ))}
+    </ul>
+
+    <h2>필요한 기능 바로 가기</h2>
+    <div class="lh-grid">
+      {FEATURES.map((f) => <a class="lh-card lift" href={`${base}law-help/${f.href}`}><strong>{f.icon} {f.name}</strong><p>{f.desc}</p></a>)}
+    </div>
+    <LawNotice />
+  </div>
+</BaseLayout>

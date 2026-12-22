@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LawNotice from "../../components/law-help/LawNotice.astro";
+import ContactCard from "../../components/law-help/ContactCard.astro";
+import { CONTACTS, CONTACTS_CHECKED } from "../../data/law-help/contacts";
+import { AUDIENCES } from "../../data/law-help/audiences";
+import { formatDate } from "../../lib/law-help/format";
+import "../../styles/law-help.css";
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title="무료 상담 창구 — 법률 도움" description="노동자·농민·장애인·이주민이 전화로 물어볼 수 있는 상담 창구">
+  <div class="lh">
+    <p><a class="lh-tap" href={`${base}law-help`}>← 법률 도움</a></p>
+    <h1>📞 무료 상담 창구</h1>
+    <p class="lh-lead">상담은 무료입니다. 통화료는 창구와 요금제에 따라 들 수 있습니다. 이 사이트는 변호사를 소개하거나 소개비를 받지 않습니다.</p>
+    <div class="lh-btns" id="filter" role="group" aria-label="대상별로 고르기" hidden>
+      <button class="lh-btn" type="button" data-for="" aria-pressed="true">전체</button>
+      {AUDIENCES.map((a) => <button class="lh-btn" type="button" data-for={a.id} aria-pressed="false">{a.icon} {a.name}</button>)}
+    </div>
+    <p class="lh-small" id="count" role="status"></p>
+    <ul class="lh-grid" id="contacts">{CONTACTS.map((c) => <ContactCard contact={c} />)}</ul>
+    <p class="lh-small">번호와 운영시간은 {formatDate(CONTACTS_CHECKED)}에 각 기관의 공식 누리집에서 확인했습니다. 바뀌었을 수 있으니, 연결되지 않으면 국번 없이 <a class="lh-tap" href="tel:110">110</a>에서 안내받을 수 있습니다.</p>
+    <LawNotice />
+  </div>
+</BaseLayout>
+<script>
+  const group = document.getElementById("filter")!;
+  const buttons = [...group.querySelectorAll<HTMLButtonElement>("button")];
+  const cards = [...document.querySelectorAll<HTMLElement>("#contacts > li")];
+  const count = document.getElementById("count")!;
+  function show(id: string) {
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.for === id));
+    for (const c of cards) c.hidden = id !== "" && !(c.dataset.audiences ?? "").split(" ").includes(id);
+    count.textContent = `상담 창구 ${cards.filter((c) => !c.hidden).length}곳`;
+  }
+  for (const b of buttons) b.addEventListener("click", () => show(b.dataset.for ?? ""));
+  group.hidden = false;
+  const wanted = new URLSearchParams(location.search).get("for") ?? "";
+  show(buttons.some((b) => b.dataset.for === wanted) ? wanted : "");
+</script>
