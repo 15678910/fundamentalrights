@@ -27,7 +27,6 @@ const hasBonus = Boolean(quiz.bonus);
       <p class="yq-kicker"><span>올해의 기본권 소식</span></p>
       <h1>{pageTitle}</h1>
       <p class="yq-lead">{lead}</p>
-      <ShareIcons url={pageUrl} title={pageTitle} />
     </header>
     <script type="application/json" id="yq-data" set:html={dataJson}></script>
     <script type="application/json" id="yq-bonus" data-base={base} set:html={bonusJson}></script>
@@ -64,10 +63,10 @@ const hasBonus = Boolean(quiz.bonus);
         <button type="button" id="yq-again" class="yq-main">다시 풀기</button>
         <button type="button" id="yq-other" class="yq-sub">다른 수준 고르기</button>
       </div>
-      <ShareIcons url={pageUrl} title={pageTitle} />
     </section>
 
     <p class="yq-more"><a href={`${base}quiz`}>다른 퀴즈 풀기 →</a> · <a href={`${base}issues`}>쟁점으로 배우기 →</a></p>
+    <ShareIcons url={pageUrl} title={pageTitle} />
   </div>
 </BaseLayout>
 
@@ -114,6 +113,7 @@ const hasBonus = Boolean(quiz.bonus);
   #yq-review li { margin: 0 0 1.4rem; }
   #yq .yq-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
   #yq .yq-more { text-align: center; margin-top: 1.5rem; }
+  #yq > .share { margin-top: 1.5rem; }
   #yq .yq-more a, #yq .yq-source a { display: inline-flex; align-items: center; min-height: 48px; }
 </style>
 
