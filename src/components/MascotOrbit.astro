@@ -1,0 +1,83 @@
+---
+// 메인 첫 화면의 3D 그림. 세모·네모·동그라미가 둥근 무대를 시계 반대 방향으로 돌며,
+// 뒤에서는 작게(줌아웃) 있다가 앞으로 나오면 커지고(줌인) 다시 작아진다. CSS만 쓰고 3D 라이브러리는 쓰지 않는다.
+// 기기에서 움직임을 줄여 둔 사람에게는 멈춘 그림을 보여 주고, 단추를 눌렀을 때만 움직인다.
+import MascotFriend from "./MascotFriend.astro";
+const friends = [
+  { shape: "triangle", view: "15 16 110 120", cx: 70 },
+  { shape: "square", view: "138 16 110 120", cx: 193 },
+  { shape: "circle", view: "255 16 110 120", cx: 310 },
+] as const;
+---
+<div class="orbit" id="mascot-orbit">
+  <div class="orbit-stage" role="img" aria-label="세모, 네모, 동그라미 모양의 기본권 친구들이 둥글게 돌며 한 명씩 앞으로 나와 인사하는 모습">
+    {friends.map((f) => (
+      <div class={`orbit-item is-${f.shape}`}>
+        <svg viewBox={f.view} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx={f.cx} cy="131" rx="27" ry="4.5" fill="#1f2937" opacity="0.14" />
+          <MascotFriend shape={f.shape} />
+        </svg>
+      </div>
+    ))}
+  </div>
+  <button type="button" class="orbit-btn no-print" id="mascot-orbit-btn" aria-label="그림 멈추기" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+      <path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /><path class="i-play" d="M8 5v14l11-7z" />
+    </svg>
+  </button>
+</div>
+
+<style>
+  .orbit { position: relative; max-width: 420px; margin: 0 auto; container-type: inline-size; }
+  .orbit-stage { position: relative; height: 56cqw; perspective: 100cqw; }
+  .orbit-item {
+    --turn: 0deg;
+    position: absolute; left: 36.5cqw; top: 9cqw; width: 27cqw;
+    transform: rotateX(-10deg) rotateY(var(--turn)) translateZ(38cqw) rotateY(calc(-1 * var(--turn))) rotateX(10deg);
+    animation: orbit 12s ease-in-out infinite;
+  }
+  .orbit-stage { transform-style: preserve-3d; }
+  .orbit-item svg { display: block; width: 100%; height: auto; overflow: visible; }
+  /* 움직임이 없을 때 서 있는 자리와, 움직일 때 앞으로 나오는 차례(세모 → 네모 → 동그라미) */
+  .is-square { --turn: 240deg; animation-delay: -8s; }
+  .is-circle { --turn: 120deg; animation-delay: -4s; }
+  /* 앞에 나오면 잠깐 머문다. 앞(0도)에서 오른쪽(90도)으로 가므로 위에서 볼 때 시계 반대 방향이다. */
+  @keyframes orbit {
+    0%, 9% { transform: rotateX(-10deg) rotateY(0deg) translateZ(38cqw) rotateY(0deg) rotateX(10deg); }
+    33.333%, 42.333% { transform: rotateX(-10deg) rotateY(120deg) translateZ(38cqw) rotateY(-120deg) rotateX(10deg); }
+    66.667%, 75.667% { transform: rotateX(-10deg) rotateY(240deg) translateZ(38cqw) rotateY(-240deg) rotateX(10deg); }
+    100% { transform: rotateX(-10deg) rotateY(360deg) translateZ(38cqw) rotateY(-360deg) rotateX(10deg); }
+  }
+  .orbit-btn {
+    position: absolute; right: 0; top: -16px; z-index: 1; width: 48px; height: 48px; padding: 0;
+    display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%;
+    background: var(--bg); color: var(--muted); cursor: pointer;
+  }
+  .orbit-btn[hidden] { display: none; }
+  .orbit-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .orbit .i-play, .orbit.is-paused .i-pause { display: none; }
+  .orbit.is-paused .i-play { display: inline; }
+  .orbit.is-paused .orbit-item, .orbit.is-paused :global(.bob), .orbit.is-paused :global(.wave), .orbit.is-paused :global(.blink) { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .orbit:not(.is-asked) .orbit-item { animation: none; }
+  }
+</style>
+
+<script>
+  const orbit = document.getElementById("mascot-orbit");
+  const btn = document.getElementById("mascot-orbit-btn");
+  if (orbit && btn) {
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const show = () => {
+      orbit.classList.toggle("is-paused", paused);
+      btn.setAttribute("aria-label", paused ? "그림 움직이기" : "그림 멈추기");
+    };
+    btn.addEventListener("click", () => {
+      paused = !paused;
+      if (!paused) orbit.classList.add("is-asked");
+      show();
+    });
+    show();
+    btn.hidden = false;
+  }
+</script>

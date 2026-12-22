@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import MascotScene from "../components/MascotScene.astro";
+import MascotOrbit from "../components/MascotOrbit.astro";
 import YearQuizPopup from "../components/YearQuizPopup.astro";
 import { CATEGORIES } from "../lib/categories";
 const base = import.meta.env.BASE_URL;
@@ -41,6 +41,7 @@ const sectionGroups = [
     title: "알아보기",
     items: [
       { label: "기본권 목록", desc: "제10조~제39조", href: `${base}rights` },
+      { label: "역사 속 기본권", desc: "우리 역사·세계사 속 권리 이야기", href: `${base}history` },
       { label: "주제 특집", desc: "민주주의·AI·보이텔스바흐", href: `${base}topics` },
       { label: "SDGs 자료집", desc: "지속가능발전 4권", href: `${base}sdgs` },
       { label: "어린이 권리", desc: "방정환 선언부터 유엔 협약까지 4권", href: `${base}children` },
@@ -68,7 +69,7 @@ const sectionGroups = [
 ---
 <BaseLayout title="기본권 학습터 — 대한민국 헌법으로 배우는 기본권">
   <section class="hero">
-    <MascotScene />
+    <MascotOrbit />
     <p class="hero-eyebrow">대한민국 헌법 제2장 · 제10조~제39조</p>
     <h1>우리 헌법이 지켜주는 권리</h1>
     <p class="hero-lead">
@@ -77,7 +78,7 @@ const sectionGroups = [
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary" href={`${base}rights`}>기본권 읽어보기</a>
-      <a class="btn btn-ghost" href={`${base}lessons`}>수업에 쓰기</a>
+      <a class="btn btn-ghost" href={`${base}lessons`}>수업에 활용</a>
     </div>
     <ul class="hero-trust" aria-label="사이트 특징">
       <li>무료 · 무광고</li>
