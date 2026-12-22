@@ -197,7 +197,7 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
     }
   </style>
 
-  <!-- 전체 용어 목록: 낱말만 보이고, 누르면 뜻이 펼쳐진다 -->
+  <!-- 전체 용어 목록: 낱말만 보이고, 누르면 카드가 뒤집히며 뜻이 나온다 -->
   <h2>전체 용어 목록</h2>
   <div class="gl-tools no-print">
     <p class="gl-hint">낱말을 누르면 뜻이 나와요.</p>
@@ -224,7 +224,15 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
     .gl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .8rem; align-items: start; word-break: keep-all; overflow-wrap: break-word; }
     .gl-item {
       border: 1px solid var(--border); border-radius: 12px; background: var(--card);
-      transition: background-color .28s ease, border-color .28s ease, box-shadow .28s ease;
+      transition: background-color .28s ease, border-color .28s ease, box-shadow .28s ease, transform .28s ease;
+    }
+    /* 뒤집기: 카드가 옆으로 서는 가운데 순간(50%)에 아래 스크립트가 뜻을 펼치거나 접는다 */
+    .gl-item.gl-flip { animation: gl-flip .44s; }
+    @keyframes gl-flip {
+      0% { transform: perspective(900px) rotateY(0); animation-timing-function: ease-in; }
+      50% { transform: perspective(900px) rotateY(90deg); animation-timing-function: step-end; }
+      50.01% { transform: perspective(900px) rotateY(-90deg); animation-timing-function: ease-out; }
+      100% { transform: perspective(900px) rotateY(0); }
     }
     .gl-item summary {
       display: flex; align-items: center; justify-content: space-between; gap: .6rem;
@@ -233,7 +241,7 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
     }
     .gl-item summary::-webkit-details-marker { display: none; }
     .gl-item summary::after { content: "+"; flex: none; font-size: 1.4rem; line-height: 1; color: var(--accent); font-weight: 800; }
-    .gl-item[open] { border-color: var(--accent); }
+    .gl-item[open] { border-color: var(--accent); background: var(--bg); background: color-mix(in srgb, var(--accent) 6%, var(--bg)); }
     .gl-item[open] summary::after { content: "−"; }
     .gl-item p { margin: 0; padding: 0 1rem 1rem; line-height: 1.75; }
     .gl-item:target { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
@@ -243,10 +251,15 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
         background: var(--bg);
         background: color-mix(in srgb, var(--accent) 9%, var(--bg));
         box-shadow: 0 8px 18px -12px rgba(15, 23, 42, .4);
+        transform: translateY(-3px);
       }
       .gl-all:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
     }
-    @media (prefers-reduced-motion: reduce) { .gl-item, .gl-all { transition: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .gl-item, .gl-all { transition: none; }
+      .gl-item:hover { transform: none; }
+      .gl-item.gl-flip { animation: none; }
+    }
   </style>
 
   <script is:inline>
@@ -266,6 +279,19 @@ const gameData = terms.map((t) => ({ term: t.data.term, short: t.data.short }));
         sync();
       });
       items.forEach(function (d) { d.addEventListener("toggle", sync); });
+      // 낱말을 하나씩 누를 때만 뒤집는다('모두 펼치기'와 움직임 줄이기 설정에서는 바로 펼친다)
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+      items.forEach(function (d) {
+        d.querySelector("summary").addEventListener("click", function (e) {
+          if (calm.matches) return;
+          e.preventDefault();
+          if (d.classList.contains("gl-flip")) return;
+          var open = !d.open;
+          d.classList.add("gl-flip");
+          setTimeout(function () { d.open = open; }, 220);
+          setTimeout(function () { d.classList.remove("gl-flip"); }, 460);
+        });
+      });
       // 주소에 낱말(#결사의-자유 등)이 있으면 그 낱말을 펼친다
       function openFromHash() {
         var id = decodeURIComponent(location.hash.slice(1));
