@@ -25,6 +25,7 @@ export const world: HistoryCase[] = [
     sources: [
       { label: "예일대 아발론 프로젝트 원문(영어)", url: "https://avalon.law.yale.edu/medieval/magna.asp" },
       { label: "영국도서관(영어)", url: "https://www.bl.uk/stories/blogs/posts/shameful-and-demeaning-the-annulment-of-magna-carta" },
+      { label: "미국 국립기록관(영어)", url: "https://www.archives.gov/exhibits/featured-documents/magna-carta" },
     ],
   },
   {
@@ -46,7 +47,7 @@ export const world: HistoryCase[] = [
     title: "사람은 자유롭고 평등하게 태어난다, 인권선언",
     easy: "프랑스 혁명 때 사람들은 ‘사람은 자유롭고 평등한 권리를 가지고 태어난다’고 선언했어요. 신분에 따라 권리가 달랐던 세상에 큰 변화였어요.",
     story: "「인간과 시민의 권리 선언」은 법이 국민 모두의 뜻을 나타내야 한다고 했고, 생각을 자유롭게 말할 권리와 재산권도 담았습니다. 이 선언은 뒷날 여러 나라의 헌법에 영향을 주었습니다.",
-    limit: "선언 뒤에도 여성은 투표할 수 없었고, 1791년 헌법은 세금을 일정하게 낸 남성에게만 선거권을 주었습니다. 식민지의 노예 제도도 바로 없어지지 않았습니다.",
+    limit: "선언 뒤에도 여성은 투표할 수 없었고, 남성도 스물다섯 살 이상이고 세금을 일정하게 낸 사람만 선거권을 가졌습니다. 식민지의 노예 제도도 바로 없어지지 않았습니다.",
     today: "평등권, 표현의 자유, 재산권은 지금 우리 헌법에도 있습니다.",
     think: "좋은 선언과 실제 생활이 다를 때, 선언은 아무 쓸모가 없는 것일까요?",
     articles: [11, 21, 23],
@@ -60,7 +61,7 @@ export const world: HistoryCase[] = [
     title: "여성의 권리도 적어라, 올랭프 드 구즈",
     easy: "글을 쓰던 구즈는 인권선언에 여성이 빠졌다고 생각했어요. 그래서 「여성과 여성 시민의 권리 선언」을 직접 썼어요.",
     story: "구즈는 1789년 인권선언의 모양을 그대로 따라 전문과 17개 조를 쓰고, 여성도 남성과 똑같은 권리를 가진다고 했습니다. 여성도 연단에 올라 의견을 말할 권리가 있어야 한다고도 했습니다.",
-    limit: "당시에는 거의 받아들여지지 않았습니다. 구즈는 1793년 정치적인 글 때문에 처형되었습니다. 이 선언 때문에 처형되었다는 이야기는 정확하지 않습니다.",
+    limit: "당시에는 거의 받아들여지지 않았습니다. 구즈는 1793년에 처형되었습니다. 나라의 모습을 국민이 투표로 정하자고 쓴 벽보가 왕정을 편든 글로 여겨져 붙잡혔습니다.",
     today: "우리 헌법은 성별 때문에 차별받지 않을 권리와 자기 생각을 말하고 펴낼 자유를 보장합니다.",
     think: "우리 반이나 학교의 규칙에서 빠져 있는 사람은 없을까요?",
     articles: [11, 21],
@@ -82,7 +83,7 @@ export const world: HistoryCase[] = [
     title: "어린이 노동을 줄인 공장법",
     easy: "공장에서 어른처럼 오래 일하는 어린이가 많았어요. 영국은 옷감 공장에서 아홉 살이 안 된 아이에게 일을 시키지 못하게 했어요.",
     story: "이 법은 아홉 살부터 열두 살까지 어린이가 일하는 시간을 하루 9시간까지로 줄이고, 하루 2시간은 학교에 다니게 했습니다. 열여덟 살이 안 된 사람이 밤에 일하는 것도 막았습니다. 법이 지켜지는지 살피는 감독관도 처음에 네 명 두었습니다.",
-    limit: "비단 공장처럼 예외가 있었고, 어른의 노동 시간은 줄지 않았습니다. 감독관이 너무 적어 몰래 어기는 곳도 많았습니다.",
+    limit: "비단 공장처럼 예외가 있었고, 어른이 일하는 시간은 제한하지 않았습니다. 처음에는 법을 지키게 하는 힘이 약해 어기는 공장도 있었습니다.",
     today: "우리 헌법은 어린이와 청소년의 근로를 특별히 보호하고, 모든 국민이 자녀에게 적어도 초등교육을 받게 하도록 정합니다.",
     think: "지금도 세계 곳곳에 일하는 어린이가 있습니다. 어떤 도움이 필요할까요?",
     articles: [32, 31],
@@ -95,14 +96,15 @@ export const world: HistoryCase[] = [
     id: "nz-suffrage", region: "world", era: "modern", year: 1893, when: "1893년 9월 19일 · 뉴질랜드",
     title: "여성도 투표소로, 뉴질랜드의 여성 선거권",
     easy: "뉴질랜드의 여성들은 많은 사람의 서명을 모아 투표할 권리를 달라고 했어요. 1893년 드디어 나라의 국회의원을 뽑는 투표에 참여하게 되었어요.",
-    story: "뉴질랜드는 스스로 다스리는 나라 가운데 처음으로 여성의 국회의원 선거권을 법으로 정한 곳으로 꼽힙니다. 21세 이상 여성이 대상이었고, 원주민인 마오리 여성도 포함됐습니다.",
+    story: "뉴질랜드는 스스로 다스리는 나라 가운데 처음으로 여성의 국회의원 선거권을 법으로 정한 곳으로 꼽힙니다. 어른 여성이 대상이었고, 원주민인 마오리 여성도 포함됐습니다.",
     limit: "투표는 할 수 있어도 국회의원 후보로 나설 수는 없었습니다. 후보가 될 권리는 1919년에야 생겼고, 첫 여성 의원은 1933년에 나왔습니다.",
-    today: "우리나라는 1948년 첫 국회의원 선거부터 여성과 남성이 똑같이 투표했습니다. 지금 헌법은 선거권과 공무를 맡을 권리를 모두 보장합니다.",
+    today: "우리나라는 1948년 첫 국회의원 선거부터 21세 이상 여성과 남성이 똑같이 선거권을 가졌습니다. 지금 헌법은 선거권과 공무를 맡을 권리를 모두 보장합니다.",
     think: "뽑을 권리와 뽑힐 권리, 왜 둘 다 필요할까요?",
     articles: [24, 25, 11],
     sources: [
       { label: "뉴질랜드 여성부(영어)", url: "https://women.govt.nz/about-us/history-womens-suffrage-aotearoa-new-zealand" },
       { label: "위키백과(영어)", url: "https://en.wikipedia.org/wiki/Women%27s_suffrage_in_New_Zealand" },
+      { label: "한국민족문화대백과사전 5·10 총선거", url: "https://encykorea.aks.ac.kr/Article/E0038395" },
     ],
   },
   {
@@ -114,7 +116,10 @@ export const world: HistoryCase[] = [
     today: "우리 헌법 제34조도 모든 국민이 인간다운 생활을 할 권리를 가진다고 정합니다.",
     think: "‘인간다운 생활’에는 무엇이 꼭 있어야 할까요?",
     articles: [34, 11],
-    sources: [{ label: "독일 역사 자료(영어)", url: "https://germanhistorydocs.org/en/weimar-germany-1918-1933/the-weimar-constitution-august-11-1919.pdf" }],
+    sources: [
+      { label: "독일 역사 자료(영어)", url: "https://germanhistorydocs.org/en/weimar-germany-1918-1933/the-weimar-constitution-august-11-1919.pdf" },
+      { label: "미국 홀로코스트기념관(영어)", url: "https://encyclopedia.ushmm.org/content/en/article/the-weimar-republic" },
+    ],
   },
   {
     id: "reichstag-decree", region: "world", era: "now", year: 1933, when: "1933년 2월 28일 · 독일",
@@ -141,6 +146,7 @@ export const world: HistoryCase[] = [
     articles: [10, 11],
     sources: [
       { label: "유엔 도서관(영어)", url: "https://research.un.org/en/undhr/ga/plenary" },
+      { label: "유엔 세계 인권의 날(영어)", url: "https://www.un.org/en/observances/human-rights-day" },
       { label: "예일대 아발론 프로젝트 원문(영어)", url: "https://avalon.law.yale.edu/20th_century/unrights.asp" },
     ],
   },
