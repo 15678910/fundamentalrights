@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import HomeSidebar from "../../components/HomeSidebar.astro";
 import ShareIcons from "../../components/ShareIcons.astro";
-import { yearQuizzes, type YearQuiz } from "../../data/year-quiz";
+import { yearQuizzes, branches, type YearQuiz } from "../../data/year-quiz";
 
 export function getStaticPaths() {
   return yearQuizzes.map((quiz) => ({ params: { year: String(quiz.year) }, props: { quiz } }));
@@ -15,7 +15,8 @@ const bonusJson = JSON.stringify(quiz.bonus ?? null).replace(/</g, "\\u003c");
 const [y, m, d] = quiz.asOf.split("-").map(Number);
 const pageTitle = `${quiz.year}년 연말 결산 기본권 침해 사례 퀴즈`;
 const pageUrl = new URL(Astro.url.pathname, "https://fundamentalrights.kr").href;
-const lead = `올해 헌법재판소와 국가인권위원회는 어떤 일을 ‘침해’라고 판단했을까요? 투표, 집회, 학교생활까지 ${quiz.items.length}가지를 한 문제씩 풀며 돌아봐요.`;
+const lead = `올해 법원, 정부와 학교, 국회의 어떤 일이 문제가 되었을까요? 헌법재판소·법원·국가인권위원회가 판단한 ${quiz.items.length}가지를 사법부·행정부·입법부로 나눠 풀어 봐요.`;
+const sections = branches.map((b) => ({ ...b, count: quiz.items.filter((item) => item.branch === b.name).length }));
 ---
 
 <BaseLayout title={`${pageTitle} — 우리 헌법 기본권`} description={lead}>
@@ -33,6 +34,9 @@ const lead = `올해 헌법재판소와 국가인권위원회는 어떤 일을 �
 
     <section id="yq-start" class="yq-card">
       <p>모두 <strong>{quiz.items.length}문제</strong>이고, 한 문제씩 풀면 바로 해설이 나와요.</p>
+      <ul class="yq-sections">
+        {sections.map((s) => <li><strong>{s.name}</strong> {s.count}문제 · {s.about}</li>)}
+      </ul>
       {quiz.bonus && <p>마지막에는 점수에 넣지 않는 <strong>특별 문제</strong>가 하나 더 있어요.</p>}
       <p class="yq-note">{y}년 {m}월 {d}일까지 나온 결정을 담았어요.</p>
       <button type="button" id="yq-go" class="yq-main">퀴즈 시작</button>
@@ -49,6 +53,7 @@ const lead = `올해 헌법재판소와 국가인권위원회는 어떤 일을 �
 
     <section id="yq-result" class="yq-card" hidden>
       <h2 id="yq-score" tabindex="-1"></h2>
+      <ul id="yq-branch-score" class="yq-sections"></ul>
       <p>아래에서 문제와 해설을 다시 볼 수 있어요.</p>
       <ol id="yq-review"></ol>
       <div class="yq-actions">
@@ -80,6 +85,7 @@ const lead = `올해 헌법재판소와 국가인권위원회는 어떤 일을 �
   #yq .yq-lead { margin: 0 0 1.4rem; }
   #yq .yq-note { color: var(--muted); }
   #yq .yq-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem 1.25rem; }
+  #yq .yq-sections { margin: .6rem 0 1rem; padding-left: 1.2rem; }
   #yq h2 { font-size: 1.2rem; margin: .2rem 0 1.1rem; line-height: 1.55; }
   #yq button:where(:not([data-app])) { min-height: 48px; font-family: inherit; font-size: 1.05rem; cursor: pointer; }
   #yq .yq-main { background: var(--accent); color: var(--bg); border: 2px solid var(--accent); border-radius: 999px; padding: .6rem 2rem; font-weight: 700; }
@@ -102,11 +108,13 @@ const lead = `올해 헌법재판소와 국가인권위원회는 어떤 일을 �
 
 <script>
   interface Item {
+    branch: string;
     question: string;
     options: string[];
     answer: number;
     explanation: string;
     right: string;
+    rightLabel?: string;
     decidedOn: string;
     source: { label: string; url: string };
   }
@@ -153,8 +161,8 @@ const lead = `올해 헌법재판소와 국가인권위원회는 어떤 일을 �
   };
 
   const details = (item: Item) => [
-    line("침해된 기본권", item.right),
-    line("결정일", dateText(item.decidedOn)),
+    line(item.rightLabel ?? "침해된 기본권", item.right),
+    line("판단한 날", dateText(item.decidedOn)),
     line("해설", item.explanation),
     sourceLine(item.source),
   ];
@@ -184,7 +192,9 @@ const lead = `올해 헌법재판소와 국가인권위원회는 어떤 일을 �
     const item = questionAt(current);
     show("yq-question");
     $("yq-counter").textContent =
-      current < items.length ? `${current + 1} / ${items.length}` : "특별 문제 · 점수에는 넣지 않아요";
+      current < items.length
+        ? `${current + 1} / ${items.length} · ${items[current].branch}`
+        : "특별 문제 · 점수에는 넣지 않아요";
     $("yq-text").textContent = item.question;
     $("yq-answer").replaceChildren();
     $("yq-next").hidden = true;
@@ -232,10 +242,18 @@ const lead = `올해 헌법재판소와 국가인권위원회는 어떤 일을 �
     show("yq-result");
     const score = items.filter((item, n) => picked[n] === item.answer).length;
     $("yq-score").textContent = `${items.length}문제 중 ${score}개를 맞혔어요`;
+    $("yq-branch-score").replaceChildren(
+      ...[...new Set(items.map((item) => item.branch))].map((branch) => {
+        const mine = items.flatMap((item, n) => (item.branch === branch ? [picked[n] === item.answer] : []));
+        const li = document.createElement("li");
+        li.textContent = `${branch} ${mine.length}문제 중 ${mine.filter(Boolean).length}개`;
+        return li;
+      }),
+    );
     const reviews = items.map((item, n) => {
       const li = document.createElement("li");
       const q = document.createElement("p");
-      q.textContent = item.question;
+      q.textContent = `[${item.branch}] ${item.question}`;
       const mine = picked[n] === item.answer ? "(맞음)" : `(내가 고른 답: ${item.options[picked[n]]})`;
       li.append(q, line("정답", `${item.options[item.answer]} ${mine}`), ...details(item));
       return li;

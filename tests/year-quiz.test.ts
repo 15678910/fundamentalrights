@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { yearQuizzes } from "../src/data/year-quiz";
+import { yearQuizzes, branches } from "../src/data/year-quiz";
 
 describe("연말 결산 퀴즈 문제", () => {
   it("해가 겹치지 않는다", () => {
@@ -9,12 +9,19 @@ describe("연말 결산 퀴즈 문제", () => {
   });
 
   for (const quiz of yearQuizzes) {
-    it(`${quiz.year}: 5~12문제이고 모두 그해에 결정된 사건이다`, () => {
+    it(`${quiz.year}: 5~24문제이고 모두 그해에 결정된 사건이다`, () => {
       expect(quiz.items.length).toBeGreaterThanOrEqual(5);
-      expect(quiz.items.length).toBeLessThanOrEqual(12);
+      expect(quiz.items.length).toBeLessThanOrEqual(24);
       for (const item of quiz.items) {
         expect(item.decidedOn).toMatch(new RegExp(`^${quiz.year}-\\d{2}-\\d{2}$`));
       }
+    });
+
+    it(`${quiz.year}: 사법부·행정부·입법부 순서로 묶여 있고 세 곳 모두 문제가 있다`, () => {
+      const order = quiz.items.map((item) => branches.findIndex((b) => b.name === item.branch));
+      expect(order).not.toContain(-1);
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+      expect(new Set(order).size).toBe(branches.length);
     });
 
     it(`${quiz.year}: 보기·정답·해설·출처가 빠짐없다`, () => {
