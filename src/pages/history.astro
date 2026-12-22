@@ -1,0 +1,93 @@
+---
+// 역사 속 기본권: 우리 역사와 세계사에서 권리가 생기고, 막히고, 넓어진 장면. 내용은 src/data/history/에 있다.
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { regions, eras, historyCases } from "../data/history";
+const base = import.meta.env.BASE_URL;
+const rights = await getCollection("rights");
+const rightOf = (article: number) => {
+  const r = rights.find((x) => x.data.article === article);
+  if (!r) throw new Error(`제${article}조 페이지가 없습니다`);
+  return { href: `${base}rights/${r.id}`, label: `제${article}조 ${r.data.title}` };
+};
+---
+<BaseLayout title="역사 속 기본권 | 우리 헌법 기본권">
+  <div class="hist">
+    <h1>역사 속 기본권</h1>
+    <p class="lead">지금 우리가 누리는 권리는 처음부터 있던 것이 아니에요. 옛날부터 현대까지, 권리가 생겨나고 막히고 넓어진 {historyCases.length}가지 장면을 만나 보세요.</p>
+    <p class="note">옛날에는 ‘기본권’이라는 말이 없었어요. 여기 나오는 옛 제도는 오늘의 권리와 <b>닮은 점과 다른 점</b>을 함께 보려고 골랐어요.</p>
+
+    <nav class="jump" aria-label="역사 고르기">
+      {regions.map((r) => <a href={`#${r.key}`}>{r.name}</a>)}
+    </nav>
+
+    {regions.map((r) => (
+      <section aria-labelledby={r.key}>
+        <h2 id={r.key}>{r.name}</h2>
+        {eras.map((era) => {
+          const items = historyCases.filter((c) => c.region === r.key && c.era === era.key);
+          return items.length > 0 && (
+            <>
+              <h3>{era.name}</h3>
+              <ol class="line">
+                {items.map((c) => (
+                  <li id={c.id}>
+                    <p class="when">{c.when}</p>
+                    <h4>{c.title}</h4>
+                    <p>{c.easy}</p>
+                    <details>
+                      <summary>더 알아보기</summary>
+                      <p>{c.story}</p>
+                      <p class="limit"><b>함께 생각할 점</b> {c.limit}</p>
+                      <p><b>오늘의 헌법과 이어 보면</b> {c.today}</p>
+                      <p class="ask"><b>생각해 봐요</b> {c.think}</p>
+                      <p class="src">자료: {c.sources.map((s, i) => <>{i > 0 && " · "}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}</p>
+                    </details>
+                    <p class="rights">{c.articles.map((a) => { const x = rightOf(a); return <a href={x.href}>{x.label}</a>; })}</p>
+                  </li>
+                ))}
+              </ol>
+            </>
+          );
+        })}
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .hist { word-break: keep-all; overflow-wrap: break-word; }
+  .lead { font-size: 1.1rem; }
+  .note { color: var(--muted); }
+  .jump { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.4rem 0 0; }
+  .jump a {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.4rem; border-radius: 999px;
+    border: 2px solid var(--accent); color: var(--accent); font-weight: 700; text-decoration: none;
+  }
+  h2 { margin: 3.2rem 0 0; font-size: 1.6rem; scroll-margin-top: 1rem; }
+  h3 { margin: 1.8rem 0 .8rem; font-size: 1.1rem; color: var(--muted); }
+  .line { list-style: none; margin: 0; padding: 0 0 0 1.2rem; border-left: 3px solid var(--border); display: grid; gap: 1rem; }
+  .line li { position: relative; padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); scroll-margin-top: 1rem; }
+  .line li::before {
+    content: ""; position: absolute; left: calc(-1.2rem - 10px); top: 1.5rem; width: 15px; height: 15px;
+    border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); box-sizing: border-box;
+  }
+  .when { margin: 0; color: var(--accent); font-weight: 800; }
+  h4 { margin: .1rem 0 .4rem; font-size: 1.25rem; line-height: 1.4; }
+  .line p { max-width: none; }
+  .line li > p { margin-bottom: .4rem; margin-top: 0; }
+  summary { display: flex; align-items: center; min-height: 48px; color: var(--accent); font-weight: 700; cursor: pointer; }
+  summary::after { content: "＋"; margin-left: .4rem; }
+  details[open] summary::after { content: "－"; }
+  summary:focus-visible, .hist a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  details p { margin: 0 0 .9rem; }
+  details b { display: block; }
+  .limit, .ask { padding: .8rem 1rem; border-left: 4px solid var(--accent); background: var(--bg); }
+  .src { color: var(--muted); }
+  .rights { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .rights a {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 1rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-weight: 600; text-decoration: none;
+  }
+  .rights a:hover { border-color: var(--accent); }
+</style>
