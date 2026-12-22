@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import MascotScene from "../components/MascotScene.astro";
+import YearQuizPopup from "../components/YearQuizPopup.astro";
 import { CATEGORIES } from "../lib/categories";
 const base = import.meta.env.BASE_URL;
 
@@ -84,6 +85,8 @@ const sectionGroups = [
       <li>CC BY-NC-SA 4.0</li>
     </ul>
   </section>
+
+  <YearQuizPopup />
 
   <section class="slider" aria-roledescription="carousel" aria-label="주요 소식">
     <div class="slider-track" id="slider-track">
