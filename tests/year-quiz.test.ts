@@ -1,0 +1,38 @@
+import { describe, it, expect } from "vitest";
+import { yearQuizzes } from "../src/data/year-quiz";
+
+describe("연말 결산 퀴즈 문제", () => {
+  it("해가 겹치지 않는다", () => {
+    const years = yearQuizzes.map((q) => q.year);
+    expect(years.length).toBeGreaterThan(0);
+    expect(new Set(years).size).toBe(years.length);
+  });
+
+  for (const quiz of yearQuizzes) {
+    it(`${quiz.year}: 5~12문제이고 모두 그해에 결정된 사건이다`, () => {
+      expect(quiz.items.length).toBeGreaterThanOrEqual(5);
+      expect(quiz.items.length).toBeLessThanOrEqual(12);
+      for (const item of quiz.items) {
+        expect(item.decidedOn).toMatch(new RegExp(`^${quiz.year}-\\d{2}-\\d{2}$`));
+      }
+    });
+
+    it(`${quiz.year}: 보기·정답·해설·출처가 빠짐없다`, () => {
+      for (const item of quiz.items) {
+        expect(item.question).toBeTruthy();
+        expect(item.explanation).toBeTruthy();
+        expect(item.right).toBeTruthy();
+        expect(item.options.length).toBeGreaterThanOrEqual(3);
+        expect(new Set(item.options).size).toBe(item.options.length);
+        expect(item.options[item.answer]).toBeTruthy();
+        expect(item.source.url).toMatch(/^https:\/\//);
+      }
+    });
+
+    it(`${quiz.year}: 정답이 한 번호에 몰리지 않는다`, () => {
+      const counts = new Map<number, number>();
+      for (const i of quiz.items) counts.set(i.answer, (counts.get(i.answer) ?? 0) + 1);
+      expect(Math.max(...counts.values())).toBeLessThanOrEqual(Math.ceil(quiz.items.length / 2));
+    });
+  }
+});
