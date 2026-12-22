@@ -97,7 +97,7 @@ const schoolPhone: ThinkTopic = {
     items: [
       { text: "2026년 3월부터 학생은 수업 중에 휴대전화 같은 스마트기기를 쓸 수 없어요. 장애가 있는 학생의 보조기기, 공부 목적, 긴급한 상황에서는 학교장과 선생님이 허락하면 쓸 수 있어요.", source: lawArticle },
       { text: "학교장과 선생님은 필요하면 학교 안에서 스마트기기를 쓰거나 가지고 있는 것을 제한할 수 있고, 어떻게 제한할지는 학칙으로 정할 수 있어요.", source: lawArticle },
-      { text: "국가인권위원회는 전에는 휴대전화를 걷는 것을 인권침해라고 판단해 왔어요. 2024년 10월에는 한 고등학교 일에서 인권침해로 보기 어렵다고 판단을 바꿨어요.", source: { label: "한국교육신문", url: "https://hangyo.com/mobile/article.html?no=102779" } },
+      { text: "국가인권위원회는 전에는 휴대전화를 걷는 것을 인권침해라고 판단해 왔어요. 2024년 10월에는 판단을 바꿔, 어느 고등학교가 학생의 휴대전화를 걷어 보관한 것은 인권침해로 보기 어렵다고 했어요.", source: { label: "한국교육신문", url: "https://hangyo.com/mobile/article.html?no=102779" } },
     ],
   },
   choices: [
