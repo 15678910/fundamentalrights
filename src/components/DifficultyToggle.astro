@@ -1,15 +1,18 @@
 ---
 import { DIFFICULTIES } from "../lib/difficulty";
 ---
-<div role="group" aria-label="난이도 선택" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0">
+<div class="difficulty-toggle" role="group" aria-label="난이도 선택">
   {DIFFICULTIES.map((d) => (
-    <button
-      data-difficulty-btn={d.key}
-      aria-pressed={d.key === "easy"}
-      style="padding:.4rem .8rem;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--fg);cursor:pointer"
-    >{d.label}</button>
+    <button type="button" class="diff-btn" data-difficulty-btn={d.key} aria-pressed={d.key === "easy" ? "true" : "false"}>{d.label}</button>
   ))}
 </div>
 <style>
-  button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  /* 모양을 style 속성으로 적으면 아래 '고른 단추' 색을 덮어쓴다. 꼭 여기에 적는다. */
+  .difficulty-toggle { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+  .diff-btn {
+    min-height: 48px; padding: .4rem .9rem; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--bg); color: var(--fg); font: inherit; cursor: pointer;
+  }
+  .diff-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
+  @media (forced-colors: active) { .diff-btn[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -5px; } }
 </style>
