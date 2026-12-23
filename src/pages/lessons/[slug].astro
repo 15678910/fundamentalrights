@@ -42,8 +42,11 @@ const base = import.meta.env.BASE_URL;
     .lesson-article.show-all .lesson-step { display: block; }
     .lesson-article h2 { margin-top: 0; color: var(--accent); font-size: 1.45rem; }
     .lesson-article blockquote { border-left: 5px solid var(--accent); margin: .8rem 0; padding: .3rem 0 .3rem 1rem; background: var(--card); border-radius: 0 8px 8px 0; }
-    .lesson-article table { border-collapse: collapse; }
+    /* 낱말 중간에서 줄을 바꾸지 않는다. 첫 칸(이름)은 늘 지키고, 나머지 칸은 좁아서 못 들어갈 때만 나눈다. */
+    .lesson-article table { border-collapse: collapse; word-break: keep-all; overflow-wrap: anywhere; }
+    .lesson-article tr > :first-child { overflow-wrap: break-word; }
     .lesson-article th, .lesson-article td { border: 1px solid var(--border); padding: .45rem .7rem; }
+    @media (max-width: 480px) { .lesson-article th, .lesson-article td { padding: .45rem .5rem; } }
     .lesson-controls { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
     .lesson-controls button { border: none; border-radius: 999px; padding: .55rem 1.2rem; font-weight: 700; font-size: 1rem; cursor: pointer; background: var(--accent); color: #fff; }
     .lesson-controls button:disabled { opacity: .35; cursor: default; }
