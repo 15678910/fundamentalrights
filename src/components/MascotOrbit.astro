@@ -1,6 +1,6 @@
 ---
 // 메인 첫 화면의 3D 그림. CSS만 쓰고 3D 라이브러리는 쓰지 않는다.
-// 순서(32초, 한 번만): 셋이 따로 돌기 → 어깨동무하고 좌우로 춤 → 다시 따로 돌기 → 어깨동무하고 춤춘 뒤 멈춤.
+// 순서(33.5초마다 되풀이): 셋이 따로 돌기 → 어깨동무하고 좌우로 춤 → 다시 따로 돌기 → 어깨동무하고 춤 → 흩어져 처음으로.
 // 세 모양은 천지인·원방각 사상에서 왔다: 동그라미(하늘) · 네모(땅) · 세모(사람).
 // 어깨동무할 때는 동그라미가 가운데 선다(세모 · 동그라미 · 네모).
 // 도는 동안에는 뒤에서 작게, 앞으로 나오면 크게 보인다(시계 반대 방향, 동그라미 → 세모 → 네모).
@@ -62,7 +62,6 @@ const hand = (d: string) => {
   <button type="button" class="orbit-btn no-print" id="mascot-orbit-btn" aria-label="그림 멈추기" hidden>
     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
       <path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /><path class="i-play" d="M8 5v14l11-7z" />
-      <path class="i-replay" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" />
     </svg>
   </button>
 </div>
@@ -70,66 +69,73 @@ const hand = (d: string) => {
 <style>
   .orbit { position: relative; max-width: 420px; margin: 0 auto; container-type: inline-size; overflow-x: clip; }
   .orbit-stage { position: relative; height: 56cqw; perspective: 100cqw; transform-style: preserve-3d; }
-  /* 기본 모양이 어깨동무다. 움직임은 그 위에 덮어서 보여 주므로, 끝나거나 움직임을 끄면 어깨동무가 남는다. */
+  /* 기본 모양이 어깨동무다. 움직임은 그 위에 덮어서 보여 주므로, 움직임을 끄면 어깨동무가 남는다. */
   .orbit-item {
     position: absolute; left: 36.5cqw; top: 9cqw; width: 27cqw;
     transform: translate(var(--x), 4.47cqw) rotateX(-10deg) rotateY(var(--a)) translateZ(0cqw) rotateY(calc(-1 * var(--a))) rotateX(10deg) scale(1.467);
-    animation: orbit-seq 26s ease-in-out both;
+    animation: orbit-seq 33.5s ease-in-out infinite;
   }
   .orbit-item svg { display: block; width: 100%; height: auto; overflow: visible; }
   /* --a: 도는 원에서 처음 서는 각도, --x: 어깨동무할 때 가운데에서 옆으로 떨어진 거리 */
   .is-triangle { --a: 240deg; --x: -19.08cqw; }
   .is-square { --a: 120deg; --x: 20.88cqw; }
   .is-circle { --a: 0deg; --x: 0cqw; }
-  /* 0~9초 따로 돌기, 10.5~13.5초 어깨동무, 15~24초 따로 돌기, 25.5초부터 어깨동무 */
+  /* 0~9초 따로 돌기, 10.5~13.5초 어깨동무, 15~24초 따로 돌기, 25.5~32초 어깨동무, 33.5초에 흩어짐 */
   @keyframes orbit-seq {
-    0%, 2.885% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(var(--a)) translateZ(38cqw) rotateY(calc(-1 * var(--a))) rotateX(10deg) scale(1); }
-    11.538%, 14.423% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 120deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 120deg)) rotateX(10deg) scale(1); }
-    23.077%, 25.962% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 240deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 240deg)) rotateX(10deg) scale(1); }
-    34.615% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 360deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 360deg)) rotateX(10deg) scale(1); }
-    40.385%, 51.923% { transform: translate(var(--x), 4.47cqw) rotateX(-10deg) rotateY(calc(var(--a) + 360deg)) translateZ(0cqw) rotateY(calc(-1 * var(--a) - 360deg)) rotateX(10deg) scale(1.467); }
-    57.692%, 60.577% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 360deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 360deg)) rotateX(10deg) scale(1); }
-    69.231%, 72.115% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 480deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 480deg)) rotateX(10deg) scale(1); }
-    80.769%, 83.654% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 600deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 600deg)) rotateX(10deg) scale(1); }
-    92.308% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 720deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 720deg)) rotateX(10deg) scale(1); }
-    98.077%, 100% { transform: translate(var(--x), 4.47cqw) rotateX(-10deg) rotateY(calc(var(--a) + 720deg)) translateZ(0cqw) rotateY(calc(-1 * var(--a) - 720deg)) rotateX(10deg) scale(1.467); }
+    0%, 2.239% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(var(--a)) translateZ(38cqw) rotateY(calc(-1 * var(--a))) rotateX(10deg) scale(1); }
+    8.955%, 11.194% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 120deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 120deg)) rotateX(10deg) scale(1); }
+    17.91%, 20.149% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 240deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 240deg)) rotateX(10deg) scale(1); }
+    26.866% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 360deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 360deg)) rotateX(10deg) scale(1); }
+    31.343%, 40.299% { transform: translate(var(--x), 4.47cqw) rotateX(-10deg) rotateY(calc(var(--a) + 360deg)) translateZ(0cqw) rotateY(calc(-1 * var(--a) - 360deg)) rotateX(10deg) scale(1.467); }
+    44.776%, 47.015% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 360deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 360deg)) rotateX(10deg) scale(1); }
+    53.731%, 55.97% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 480deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 480deg)) rotateX(10deg) scale(1); }
+    62.687%, 64.925% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 600deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 600deg)) rotateX(10deg) scale(1); }
+    71.642% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 720deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 720deg)) rotateX(10deg) scale(1); }
+    76.119%, 95.522% { transform: translate(var(--x), 4.47cqw) rotateX(-10deg) rotateY(calc(var(--a) + 720deg)) translateZ(0cqw) rotateY(calc(-1 * var(--a) - 720deg)) rotateX(10deg) scale(1.467); }
+    100% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(calc(var(--a) + 720deg)) translateZ(38cqw) rotateY(calc(-1 * var(--a) - 720deg)) rotateX(10deg) scale(1); }
   }
 
   /* 어깨동무 팔: 셋이 나란히 섰을 때만 나타나고, 그때 원래의 안쪽 팔은 숨긴다. */
-  .arms { position: absolute; left: 0; top: 0; width: 100%; height: 56cqw; overflow: visible; pointer-events: none; animation: orbit-arms 26s linear both; }
-  .orbit :global(.arm-in) { opacity: 0; animation: orbit-arm-in 26s linear both; }
+  .arms { position: absolute; left: 0; top: 0; width: 100%; height: 56cqw; overflow: visible; pointer-events: none; animation: orbit-arms 33.5s linear infinite; }
+  .orbit :global(.arm-in) { opacity: 0; animation: orbit-arm-in 33.5s linear infinite; }
   @keyframes orbit-arms {
-    0%, 39.615% { opacity: 0; } 41.923%, 50.769% { opacity: 1; }
-    52.692%, 97.308% { opacity: 0; } 100% { opacity: 1; }
+    0%, 30.746% { opacity: 0; }
+    32.537%, 39.403% { opacity: 1; }
+    40.896%, 75.522% { opacity: 0; }
+    77.612%, 94.627% { opacity: 1; }
+    96.119%, 100% { opacity: 0; }
   }
   @keyframes orbit-arm-in {
-    0%, 39.615% { opacity: 1; } 41.923%, 50.769% { opacity: 0; }
-    52.692%, 97.308% { opacity: 1; } 100% { opacity: 0; }
+    0%, 30.746% { opacity: 1; }
+    32.537%, 39.403% { opacity: 0; }
+    40.896%, 75.522% { opacity: 1; }
+    77.612%, 94.627% { opacity: 0; }
+    96.119%, 100% { opacity: 1; }
   }
   /* 어깨동무 춤: 10.9~13.3초와 26~31.8초에 좌우로 흔든다. */
-  .orbit-dance { position: relative; transform-origin: 50% 46cqw; animation: orbit-dance 32s ease-in-out both; }
+  .orbit-dance { position: relative; transform-origin: 50% 46cqw; animation: orbit-dance 33.5s ease-in-out infinite; }
   @keyframes orbit-dance {
-    0%, 34.062% { transform: translateX(0cqw) rotate(0deg); }
-    35% { transform: translateX(-3.5cqw) rotate(-6deg); }
-    36.875% { transform: translateX(3.5cqw) rotate(6deg); }
-    38.75% { transform: translateX(-3.5cqw) rotate(-6deg); }
-    40.312% { transform: translateX(3.5cqw) rotate(6deg); }
-    41.562%, 81.25% { transform: translateX(0cqw) rotate(0deg); }
-    82.344% { transform: translateX(-3.5cqw) rotate(-6deg); }
-    84.531% { transform: translateX(3.5cqw) rotate(6deg); }
-    86.719% { transform: translateX(-3.5cqw) rotate(-6deg); }
-    88.906% { transform: translateX(3.5cqw) rotate(6deg); }
-    91.094% { transform: translateX(-3.5cqw) rotate(-6deg); }
-    93.281% { transform: translateX(3.5cqw) rotate(6deg); }
-    95.469% { transform: translateX(-3.5cqw) rotate(-6deg); }
-    97.656% { transform: translateX(3.5cqw) rotate(6deg); }
-    99.375%, 100% { transform: translateX(0cqw) rotate(0deg); }
+    0%, 32.537% { transform: translateX(0cqw) rotate(0deg); }
+    33.433% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    35.224% { transform: translateX(3.5cqw) rotate(6deg); }
+    37.015% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    38.507% { transform: translateX(3.5cqw) rotate(6deg); }
+    39.701%, 77.612% { transform: translateX(0cqw) rotate(0deg); }
+    78.657% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    80.746% { transform: translateX(3.5cqw) rotate(6deg); }
+    82.836% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    84.925% { transform: translateX(3.5cqw) rotate(6deg); }
+    87.015% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    89.104% { transform: translateX(3.5cqw) rotate(6deg); }
+    91.194% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    93.284% { transform: translateX(3.5cqw) rotate(6deg); }
+    94.925%, 100% { transform: translateX(0cqw) rotate(0deg); }
   }
   /* 따로 도는 동안에만 통통 뛴다. 어깨동무할 때는 팔이 어긋나지 않게 가만히 선다. */
-  .orbit :global(.bob) { animation: orbit-hop 26s ease-in-out both; animation-delay: 0s !important; }
+  .orbit :global(.bob) { animation: orbit-hop 33.5s ease-in-out infinite; animation-delay: 0s !important; }
   @keyframes orbit-hop {
-    0%, 11.538%, 23.077%, 34.615%, 57.692%, 69.231%, 80.769%, 92.308%, 100% { transform: translateY(0); }
-    5.769%, 17.308%, 28.846%, 63.462%, 75%, 86.538% { transform: translateY(-7px); }
+    0%, 8.955%, 17.91%, 26.866%, 44.776%, 53.731%, 62.687%, 71.642%, 100% { transform: translateY(0); }
+    4.478%, 13.433%, 22.388%, 49.254%, 58.209%, 67.164% { transform: translateY(-7px); }
   }
 
   .orbit-btn {
@@ -139,13 +145,10 @@ const hand = (d: string) => {
   }
   .orbit-btn[hidden] { display: none; }
   .orbit-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .orbit .i-play, .orbit .i-replay, .orbit.is-paused .i-pause, .orbit.is-done .i-pause, .orbit.is-done .i-play { display: none; }
-  .orbit.is-paused .i-play, .orbit.is-done .i-replay { display: inline; }
+  .orbit .i-play, .orbit.is-paused .i-pause { display: none; }
+  .orbit.is-paused .i-play { display: inline; }
   .orbit.is-paused .orbit-dance, .orbit.is-paused .orbit-item, .orbit.is-paused .arms, .orbit.is-paused :global(.arm-in),
-  .orbit.is-paused :global(.bob), .orbit.is-paused :global(.wave), .orbit.is-paused :global(.blink),
-  .orbit.is-done :global(.wave), .orbit.is-done :global(.blink) { animation-play-state: paused; }
-  /* 처음부터 다시 볼 때 잠깐 붙였다 뗀다. */
-  .orbit.is-reset .orbit-dance, .orbit.is-reset .orbit-item, .orbit.is-reset .arms, .orbit.is-reset :global(.arm-in), .orbit.is-reset :global(.bob) { animation: none; }
+  .orbit.is-paused :global(.bob), .orbit.is-paused :global(.wave), .orbit.is-paused :global(.blink) { animation-play-state: paused; }
   /* 고대비(검은 바탕)에서는 어두운 팔다리가 묻히므로 흰 테두리를 두른다. */
   :global(:root[data-contrast="high"]) .orbit-item svg { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
   @media (prefers-reduced-motion: reduce) {
@@ -159,28 +162,13 @@ const hand = (d: string) => {
   const btn = document.getElementById("mascot-orbit-btn");
   if (orbit && btn) {
     let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let done = false;
     const show = () => {
-      orbit.classList.toggle("is-paused", paused && !done);
-      orbit.classList.toggle("is-done", done);
-      btn.setAttribute("aria-label", done ? "처음부터 다시 보기" : paused ? "그림 움직이기" : "그림 멈추기");
+      orbit.classList.toggle("is-paused", paused);
+      btn.setAttribute("aria-label", paused ? "그림 움직이기" : "그림 멈추기");
     };
     btn.addEventListener("click", () => {
-      if (done) {
-        done = false;
-        paused = false;
-        orbit.classList.add("is-reset");
-        void orbit.offsetWidth; // 화면을 한 번 다시 계산해야 처음부터 움직인다.
-        orbit.classList.remove("is-reset");
-      } else {
-        paused = !paused;
-      }
+      paused = !paused;
       if (!paused) orbit.classList.add("is-asked");
-      show();
-    });
-    orbit.addEventListener("animationend", (e) => {
-      if (e.animationName !== "orbit-dance") return; // 가장 늦게 끝나는 움직임
-      done = true;
       show();
     });
     show();
