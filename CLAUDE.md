@@ -34,3 +34,4 @@
 ## 자주 발생하는 실수
 - (발견하면 여기에 한 줄씩 추가)
 - 단추의 모양을 `style="…"` 속성으로 적으면 `<style>`의 상태 색(`[aria-pressed="true"]` 등)을 덮어써서 고른 표시가 안 보인다. 모양은 `<style>`에 적는다(2026-12-22 난이도 단추).
+- 마크다운에서 `1~3단계 / 4~5단계`처럼 물결표가 한 문단에 두 번 나오면 그 사이가 취소선이 됐다. `astro.config.mjs`에서 `gfm: false` + `remarkGfm`의 `singleTilde: false`로 막았으니 이 설정을 지우지 않는다(시험 `tests/markdown-tilde.test.ts`, 2026-12-23).
