@@ -72,11 +72,11 @@ is(await save("applications/a1", { ...person, consent: { booleanValue: true }, c
 is(await call("GET", "/applications/a1", null), 403, "신청서: 비로그인 읽기 금지");
 is(await call("GET", "/applications/a1", admin), 403, "신청서: 관리자도 웹에서 읽기 금지");
 // 제안 글: 누구나 읽고 한 번 쓰기, 지우기는 관리자만
-const post = { topic: s("quiz"), body: s("퀴즈에 해설을 더 쉽게 써 주세요."), nickname: s("곰") };
+const post = { topic: s("quiz"), body: s("퀴즈에 해설을 더 쉽게 써 주세요."), nickname: s("") };
 const list = (limit, auth = null, more = {}) => call("POST", ":runQuery", auth, { structuredQuery: { from: [{ collectionId: "suggestions" }], ...(limit ? { limit } : {}), ...more } });
 const sid = (n) => `suggestions/${String(n).padStart(20, "0")}`; // 화면이 만드는 것과 같은 20자리 번호
 is(await save(sid(1), post, null, "createdAt"), 200, "제안: 누구나 쓰기");
-is(await save(sid(2), { ...post, nickname: s("") }, null, "createdAt"), 200, "제안: 별명 없이 쓰기");
+is(await save(sid(2), post, null, "createdAt"), 200, "제안: 한 번 더 쓰기");
 is(await call("GET", "/" + sid(1), null), 200, "제안: 누구나 읽기");
 is(await list(30), 200, "제안: 30개씩 목록 읽기");
 is(await list(31), 403, "제안: 한 번에 30개 넘게 읽기 금지");
@@ -91,7 +91,7 @@ is(await save(sid(1), { ...post, body: s("바꿔치기 합니다.") }, admin, "c
 const bad = {
   "너무 짧은 글": { body: s("음") },
   "너무 긴 글": { body: s("가".repeat(501)) },
-  "너무 긴 별명": { nickname: s("가".repeat(13)) },
+  "글에 이름 바로 넣기": { nickname: s("곰") },
   "정하지 않은 분류": { topic: s("ad") },
   "다른 항목 끼워 넣기": { contact: s("x") },
   "본문 속 휴대전화": { body: s("연락 주세요 010-1234-5678 입니다") },
@@ -99,7 +99,6 @@ const bad = {
   "본문 속 이메일": { body: s("메일은 kid.kim@example.com 이에요") },
   "본문 속 링크": { body: s("여기 보세요 HTTPS://spam.example") },
   "본문 속 www": { body: s("www.spam.example 오세요") },
-  "별명 속 전화번호": { nickname: s("01012345678") },
   "띄어 쓴 휴대전화": { body: s("010 - 1234 - 5678 로 연락") },
   "괄호 섞은 휴대전화": { body: s("010)1234_5678 입니다") },
   "전각 숫자 휴대전화": { body: s("０１０-１２３４-５６７８ 입니다") },
@@ -111,16 +110,65 @@ const bad = {
   "공백뿐인 글": { body: s("      ") },
   "줄바꿈 도배": { body: s("가나다\n\n\n\n\n라마바") },
   "방향 뒤집는 문자": { body: s("안녕하세요 \u202E 반대로") },
-  "운영자 사칭": { nickname: s("운영자") },
-  "두 줄 별명": { nickname: s("곰\n돌이") },
 };
 let i = 0;
 for (const [name, change] of Object.entries(bad)) is(await save(sid(100 + ++i), { ...post, ...change }, null, "createdAt"), 403, `제안: ${name}`);
-is(await save(sid(98), { topic: s("quiz"), body: s("별명 항목이 없는 글") }, null, "createdAt"), 403, "제안: 항목 빠뜨리기");
+is(await save(sid(98), { topic: s("quiz"), body: s("이름 항목이 없는 글") }, null, "createdAt"), 403, "제안: 항목 빠뜨리기");
 is(await save(sid(99), post, null, false), 403, "제안: 올린 시각 빠뜨리기");
 is(await save("suggestions/01012345678", post, null, "createdAt"), 403, "제안: 정하지 않은 글 번호");
 is(await save(sid(4), { ...post, body: s("2002. 2004. 2008년과 2010.01.15-2011.12.31 자료, 2010 2011 2012년도 봐 주세요.") }, null, "createdAt"), 200, "제안: 연도·날짜 나열은 통과");
 is(await save(sid(3), { ...post, body: s("2016, 2017, 2018년 결정을 비교해 주세요.\n\n헌법 제10조도요.") }, null, "createdAt"), 200, "제안: 연도와 조문 번호가 든 글은 통과");
 for (const [who, auth] of Object.entries(outsiders)) is(await call("DELETE", "/" + sid(1), auth), 403, `${who}: 제안 지우기`);
 is(await call("DELETE", "/" + sid(1), admin), 200, "관리자: 제안 지우기");
+// 이름: 글과 한 번에만 맡길 수 있고 관리자만 읽는다. 명예의 전당에는 관리자가 승인한 이름만 오른다.
+const doc = (id) => `projects/${project}/databases/(default)/documents/${id}`;
+const write = (id, fields, stamp) => ({ update: { name: doc(id), fields }, updateTransforms: [{ fieldPath: stamp, setToServerValue: "REQUEST_TIME" }] });
+const key = (k) => String(k).padStart(20, "0");
+const pair = (k, name, extra = {}) => call("POST", ":commit", null, { writes: [
+  write(`suggestions/${key(k)}`, post, "createdAt"),
+  write(`suggestionNames/${key(k)}`, { name: s(name), ...extra }, "createdAt"),
+] });
+is(await pair(200, "김하늘"), 200, "이름: 글과 함께 맡기기");
+is(await call("GET", `/suggestionNames/${key(200)}`, admin), 200, "이름: 관리자 읽기");
+for (const [who, auth] of Object.entries(outsiders)) {
+  is(await call("GET", `/suggestionNames/${key(200)}`, auth), 403, `${who}: 맡긴 이름 읽기`);
+  is(await call("POST", ":runQuery", auth, { structuredQuery: { from: [{ collectionId: "suggestionNames" }], limit: 1 } }), 403, `${who}: 맡긴 이름 목록`);
+  is(await call("DELETE", `/suggestionNames/${key(200)}`, auth), 403, `${who}: 맡긴 이름 지우기`);
+}
+is(await save(`suggestionNames/${key(1 + 1)}`, { name: s("남의 글") }, null, "createdAt"), 403, "이름: 이미 있는 글에 나중에 붙이기 금지");
+is(await save(`suggestionNames/${key(300)}`, { name: s("글 없음") }, null, "createdAt"), 403, "이름: 글 없이 맡기기 금지");
+is(await save(`suggestionNames/${key(200)}`, { name: s("바꿈") }, null, "createdAt"), 403, "이름: 고치기 금지");
+const badNames = { "너무 긴 이름": "가".repeat(13), "빈 이름": "  ", "전화번호": "01012345678", "이메일": "a@b.kr", "운영자 사칭": "운영자", "두 줄": "곰\n돌이", "방향 문자": "곰\u202E", "보이지 않는 글자": "운\u200B영자" };
+let k = 400;
+for (const [why, name] of Object.entries(badNames)) is(await pair(++k, name), 403, `이름: ${why}`);
+is(await pair(450, "곰", { contact: s("x") }), 403, "이름: 다른 항목 끼워 넣기");
+
+const createdAt = async (id) => (await (await fetch(`${base}/${id}`)).json()).fields.createdAt;
+const approve = async (k, name, auth, extra = {}) => call("POST", ":commit", auth, { writes: [
+  write(`honor/${key(k)}`, { name: s(name), createdAt: await createdAt(`suggestions/${key(k)}`), ...extra }, "approvedAt"),
+] });
+for (const [who, auth] of Object.entries(outsiders)) is(await approve(200, "김하늘", auth), 403, `${who}: 스스로 명예의 전당에 올리기`);
+is(await approve(200, "다른 이름", admin), 403, "승인: 맡긴 이름과 다르면 금지");
+is(await approve(2, "곰", admin), 403, "승인: 맡긴 이름이 없는 글 금지");
+is(await approve(200, "김하늘", admin, { extra: s("x") }), 403, "승인: 다른 항목 끼워 넣기");
+is(await approve(200, "김하늘", admin), 200, "관리자: 이름 승인");
+is(await approve(200, "김하늘", admin), 403, "승인: 고치기 금지");
+const honorList = (limit, more = {}) => call("POST", ":runQuery", null, { structuredQuery: { from: [{ collectionId: "honor" }], orderBy: [{ field: { fieldPath: "approvedAt" }, direction: "DESCENDING" }], ...(limit ? { limit } : {}), ...more } });
+is(await call("GET", `/honor/${key(200)}`, null), 200, "명예의 전당: 누구나 읽기");
+is(await honorList(500), 200, "명예의 전당: 500개까지 목록");
+is(await honorList(501), 403, "명예의 전당: 500개 넘게 금지");
+is(await honorList(0), 403, "명예의 전당: 개수 제한 없이 금지");
+is(await honorList(10, { offset: 1 }), 403, "명예의 전당: 건너뛰어 읽기 금지");
+for (const [who, auth] of Object.entries(outsiders)) is(await call("DELETE", `/honor/${key(200)}`, auth), 403, `${who}: 명예의 전당에서 지우기`);
+is(await call("POST", ":commit", admin, { writes: ["suggestions", "suggestionNames", "honor"].map((c) => ({ delete: doc(`${c}/${key(200)}`) })) }), 200, "관리자: 글과 이름 함께 지우기");
+is(await call("GET", `/honor/${key(200)}`, null), 404, "지운 이름은 보이지 않는다");
+
+// 콘솔에서 글만 지워 이름이 남은 번호로는 새 글을 만들 수 없다(남의 이름을 가로채지 못한다).
+is(await pair(500, "남은이름"), 200, "이름: 남는 경우 준비");
+is(await approve(500, "남은이름", admin), 200, "이름: 남는 경우 승인");
+is(await call("DELETE", `/suggestions/${key(500)}`, admin), 200, "관리자: 글만 지우기");
+is(await save(`suggestions/${key(500)}`, post, null, "createdAt"), 403, "지운 번호 다시 쓰기: 승인된 이름이 남아 있으면 금지");
+is(await call("DELETE", `/honor/${key(500)}`, admin), 200, "관리자: 명예의 전당에서만 지우기");
+is(await save(`suggestions/${key(500)}`, post, null, "createdAt"), 403, "지운 번호 다시 쓰기: 맡긴 이름이 남아 있으면 금지");
+
 console.log(`규칙 시험 ${n}개 통과`);

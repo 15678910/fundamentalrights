@@ -75,6 +75,7 @@ service cloud.firestore {
     }
 
     // 제안 글: 올리면 누구나 바로 본다. 고칠 수 없고, 지우기는 관리자만 한다.
+    // 이름은 글에 넣지 않는다. suggestionNames(관리자만 읽기)에 맡기고, 관리자가 승인하면 honor(모두 읽기)에 올라간다.
     // validTopic 목록과 글자 수는 src/data/suggestions.ts와 같아야 한다.
     function validTopic(t) {
       return t in ['rights', 'lesson', 'quiz', 'issue', 'screen', 'etc'];
@@ -98,6 +99,9 @@ service cloud.firestore {
       allow list: if (request.query.offset == null || request.query.offset == 0)
         && (request.query.limit <= 30 || (request.query.limit <= 100 && isAdmin()));
       allow create: if id.matches('[0-9a-f]{20}')
+        // 이름이 남은 번호는 다시 쓸 수 없다(남의 이름을 가로채지 못하게).
+        && !exists(/databases/$(database)/documents/honor/$(id))
+        && !exists(/databases/$(database)/documents/suggestionNames/$(id))
         && request.resource.data.keys().hasOnly(['topic', 'body', 'nickname', 'createdAt'])
         && request.resource.data.keys().hasAll(['topic', 'body', 'nickname', 'createdAt'])
         && validTopic(request.resource.data.topic)
@@ -106,14 +110,44 @@ service cloud.firestore {
         && !request.resource.data.body.matches('(?s).*\\n{4}.*')
         && plain(request.resource.data.body)
         && request.resource.data.body.size() <= 500
-        && request.resource.data.nickname is string
-        && request.resource.data.nickname.size() <= 12
-        && !request.resource.data.nickname.matches('(?s).*[\\n\\r].*')
-        && !request.resource.data.nickname.matches('(?is).*(운영자|관리자|admin).*')
-        && plain(request.resource.data.nickname)
+        && request.resource.data.nickname == ''
         && noContact(request.resource.data.body)
-        && noContact(request.resource.data.nickname)
         && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    // 승인을 기다리는 이름. 글과 한 번에 올릴 때만 만들 수 있어 남의 글에 이름을 붙일 수 없다.
+    match /suggestionNames/{id} {
+      allow read: if isAdmin();
+      allow create: if id.matches('[0-9a-f]{20}')
+        && !exists(/databases/$(database)/documents/suggestions/$(id))
+        && existsAfter(/databases/$(database)/documents/suggestions/$(id))
+        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.trim().size() > 0
+        && request.resource.data.name.size() <= 12
+        && !request.resource.data.name.matches('(?s).*[\\n\\r].*')
+        && !request.resource.data.name.matches('(?is).*(운영자|관리자|admin).*')
+        && plain(request.resource.data.name)
+        // 이름에는 눈에 안 보이는 글자를 넣을 수 없다(사칭 방지).
+        && !request.resource.data.name.matches('(?s).*[\\x{200B}-\\x{200F}\\x{2060}\\x{FEFF}].*')
+        && noContact(request.resource.data.name)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    // 명예의 전당: 관리자가 승인한 이름만. 맡긴 이름과 같아야 하고 그 글이 있어야 한다.
+    match /honor/{id} {
+      allow get: if true;
+      allow list: if (request.query.offset == null || request.query.offset == 0)
+        && request.query.limit <= 500;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'approvedAt'])
+        && request.resource.data.keys().hasAll(['name', 'createdAt', 'approvedAt'])
+        && request.resource.data.name == get(/databases/$(database)/documents/suggestionNames/$(id)).data.name
+        && request.resource.data.createdAt == get(/databases/$(database)/documents/suggestions/$(id)).data.createdAt
+        && request.resource.data.approvedAt == request.time;
       allow update: if false;
       allow delete: if isAdmin();
     }

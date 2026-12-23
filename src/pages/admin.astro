@@ -73,7 +73,7 @@ const tools = [
 
     <section class="panel no-print" aria-labelledby="suggest-h">
       <div class="bar"><h2 id="suggest-h">제안 글</h2><button id="suggest-refresh" type="button" class="btn">새로 고침</button></div>
-      <p class="note">올라온 글은 바로 공개됩니다. 문제가 있는 글은 여기서 지우면 사이트에서 사라지고, 되돌릴 수 없습니다.</p>
+      <p class="note">올라온 글은 바로 공개되고, 이름은 「이름 승인」을 눌러야 명예의 전당에 올라갑니다. 어린이(만 14세 미만)의 진짜 이름으로 보이면 승인하지 말고 지워 주세요. 지운 것은 되돌릴 수 없습니다.</p>
       <p id="suggest-status" class="status" role="status"></p>
       <ul id="suggest-list"></ul>
     </section>
@@ -116,6 +116,7 @@ const tools = [
   #suggest-list { list-style: none; padding: 0; margin: 0; }
   #suggest-list li { padding: .8rem 0; border-top: 1px solid var(--border); word-break: keep-all; overflow-wrap: break-word; }
   #suggest-list p { margin: 0 0 .4rem; }
+  #suggest-list :global(.post-name) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
   .post-text { white-space: pre-wrap; }
   .status:empty { display: none; }
   .note { font-size: .9rem; }

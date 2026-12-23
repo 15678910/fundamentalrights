@@ -4,7 +4,7 @@ import {
   GoogleAuthProvider, browserPopupRedirectResolver, connectAuthEmulator, deleteUser, inMemoryPersistence,
   initializeAuth, onAuthStateChanged, signInWithPopup, signOut,
 } from "firebase/auth";
-import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, limit, orderBy, query, serverTimestamp, setDoc } from "firebase/firestore/lite";
+import { collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, limit, orderBy, query, serverTimestamp, setDoc, writeBatch, type Timestamp } from "firebase/firestore/lite";
 import type { Post } from "../suggestions";
 import { firebase } from "../../data/participants";
 import { GOATCOUNTER_API } from "./stats";
@@ -44,18 +44,37 @@ const stamp = () => ({ updatedAt: serverTimestamp(), updatedBy: auth.currentUser
 export const saveProposal = (body: string) => setDoc(doc(db, "adminRoom", "proposal"), { body, ...stamp() });
 export const saveToken = (token: string) => setDoc(doc(db, "adminRoom", "stats"), { token, ...stamp() });
 
-/** 제안 글: 새 글부터 100개. 지우면 되돌릴 수 없다. */
-export async function loadSuggestions(): Promise<Post[]> {
-  const found = await getDocs(query(collection(db, "suggestions"), orderBy("createdAt", "desc"), limit(100)));
-  return found.docs.map((d) => ({
+/** 제안 글과 그 글에 맡긴 이름. approved면 명예의 전당에 올라 있다. */
+export interface AdminPost extends Post { name: string; approved: boolean; at: Timestamp | undefined }
+
+/** 새 글부터 100개. 이름과 명예의 전당도 글과 같은 시각을 가지므로 같은 순서로 100개를 읽으면 된다. */
+export async function loadSuggestions(): Promise<AdminPost[]> {
+  const latest = (name: string) => getDocs(query(collection(db, name), orderBy("createdAt", "desc"), limit(100)));
+  const [posts, pending, honor] = await Promise.all(["suggestions", "suggestionNames", "honor"].map(latest));
+  const names = new Map(pending.docs.map((d) => [d.id, String(d.get("name") ?? "")]));
+  const approved = new Map(honor.docs.map((d) => [d.id, String(d.get("name") ?? "")]));
+  return posts.docs.map((d) => ({
     id: d.id,
     topic: String(d.get("topic") ?? ""),
     body: String(d.get("body") ?? ""),
     nickname: String(d.get("nickname") ?? ""),
     createdAt: d.get("createdAt")?.toDate().toISOString() ?? "",
+    at: d.get("createdAt"),
+    name: approved.get(d.id) ?? names.get(d.id) ?? "",
+    approved: approved.has(d.id),
   }));
 }
-export const removeSuggestion = (id: string) => deleteDoc(doc(db, "suggestions", id));
+export const approveName = (p: AdminPost) =>
+  setDoc(doc(db, "honor", p.id), { name: p.name, createdAt: p.at, approvedAt: serverTimestamp() });
+function remove(id: string, names: string[]) {
+  const batch = writeBatch(db);
+  names.forEach((name) => batch.delete(doc(db, name, id)));
+  return batch.commit();
+}
+/** 이름만 지운다(글은 남는다). */
+export const removeName = (id: string) => remove(id, ["suggestionNames", "honor"]);
+/** 글을 지우면 맡긴 이름과 명예의 전당의 이름도 함께 지운다. */
+export const removeSuggestion = (id: string) => remove(id, ["suggestions", "suggestionNames", "honor"]);
 
 export class StatsError extends Error {
   constructor(readonly status: number) { super(`GoatCounter ${status}`); }

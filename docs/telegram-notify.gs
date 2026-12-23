@@ -41,7 +41,7 @@ function doPost(e) {
       text =
         "새 제안 글 (이미 공개됨)\n" +
         "분류: " + safe(d.topic, 40) + "\n" +
-        "별명: " + safe(d.nickname, 30) + "\n" +
+        "이름: " + safe(d.nickname, 30) + "\n" +
         "내용: " + safe(d.body, 500) + "\n" +
         "지우기: https://fundamentalrights.kr/admin";
     }

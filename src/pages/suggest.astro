@@ -10,7 +10,11 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
   <h1>💬 제안하기</h1>
   <div class="suggest" data-suggest={config}>
     <p>이 사이트를 더 좋게 만들 생각을 들려주세요. 여러 사람의 생각이 모이면 더 좋은 배움터가 됩니다.</p>
-    <p class="rule"><strong>올리면 바로 모두에게 보여요.</strong> 진짜 이름, 학교, 전화번호, 이메일은 쓰지 마세요. 다른 사람을 헐뜯는 글이나 광고는 지워요. 내가 쓴 글을 지우고 싶으면 <a href="mailto:fundamentalrights2026@gmail.com">fundamentalrights2026@gmail.com</a>으로 알려 주세요.</p>
+    <div class="rule">
+      <p><strong>제안 글은 올리면 바로 모두에게 보여요.</strong></p>
+      <p><strong>이름을 쓰면 운영자가 확인하고 승인한 뒤에 명예의 전당에 자동으로 올라가요.</strong> 만 14세 미만은 진짜 이름 대신 별명을 써 주세요.</p>
+      <p>글 내용에는 이름을 쓰지 말고, 이름은 이름 칸에만 써 주세요. 학교, 전화번호, 이메일도 쓰지 마세요. 다른 사람을 헐뜯는 글이나 광고는 지워요. 내 글이나 이름을 지우고 싶으면 <a href="mailto:fundamentalrights2026@gmail.com">fundamentalrights2026@gmail.com</a>으로 알려 주세요.</p>
+    </div>
 
     <form class="box" novalidate>
       <label class="row">
@@ -25,8 +29,9 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
         <textarea name="body" rows="5" maxlength={limits.bodyMax}></textarea>
       </label>
       <label class="row">
-        <span>별명 (안 써도 돼요)</span>
-        <input type="text" name="nickname" maxlength={limits.nicknameMax} autocomplete="off" />
+        <span>이름 (안 써도 돼요 · 만 14세 미만은 별명)</span>
+        <small>이름을 적으면 명예의 전당에 공개하는 데 동의하는 거예요.</small>
+        <input type="text" name="name" maxlength={limits.nameMax} autocomplete="off" />
       </label>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div class="send">
@@ -34,6 +39,11 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
         <span class="msg" role="status"></span>
       </div>
     </form>
+
+    <h2>🏅 명예의 전당</h2>
+    <p>함께 사이트를 만들어 가는 사람들입니다.</p>
+    <p class="hall-state" role="status">불러오는 중입니다…</p>
+    <ul class="hall"></ul>
 
     <h2>함께 모인 제안</h2>
     <p class="state" role="status">불러오는 중입니다…</p>
@@ -46,7 +56,7 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
 <script>
   import { limits, topics } from "../data/suggestions";
   import { emulated, firestoreRest, type RestConfig } from "../lib/firestore-rest";
-  import { listQuery, problem, toPosts, type Post } from "../lib/suggestions";
+  import { hall, honorQuery, listQuery, problem, toHonor, toPosts, type Post } from "../lib/suggestions";
 
   const root = document.querySelector<HTMLElement>("[data-suggest]");
   if (root) {
@@ -68,13 +78,34 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
 
     body.addEventListener("input", () => { count.textContent = String(body.value.length); });
 
+    /** 승인된 이름(글 번호 → 이름). 명예의 전당을 채우고 글에도 붙인다. */
+    const names = new Map<string, string>();
+    async function loadHonor() {
+      const note = $(".hall-state");
+      try {
+        const r = await post(":runQuery", honorQuery());
+        if (!r.ok) throw new Error(String(r.status));
+        const approved = toHonor(await r.json());
+        approved.forEach((h) => names.set(h.id, h.name));
+        $(".hall").replaceChildren(...hall(approved).map(({ name, count }) => {
+          const li = document.createElement("li");
+          li.textContent = count > 1 ? `${name} ×${count}` : name;
+          return li;
+        }));
+        note.textContent = approved.length ? "" : "첫 번째 이름을 기다리고 있어요.";
+      } catch {
+        note.textContent = "명예의 전당을 지금은 불러오지 못했습니다.";
+      }
+    }
+    const honorReady = loadHonor();
+
     // 남이 쓴 글은 textContent로만 넣는다(HTML로 읽지 않는다).
     function item(p: Post) {
       const li = document.createElement("li");
       const head = document.createElement("p");
       head.className = "meta";
       const when = p.createdAt ? new Date(p.createdAt).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "";
-      head.textContent = `${label(p.topic)} · ${p.nickname || "이름 없음"} · ${when}`;
+      head.textContent = `${label(p.topic)} · ${names.get(p.id) ?? (p.nickname || "이름 없음")} · ${when}`;
       const text = document.createElement("p");
       text.className = "text";
       text.textContent = p.body;
@@ -90,6 +121,7 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
         const r = await post(":runQuery", listQuery(reset ? undefined : oldest));
         if (!r.ok) throw new Error(String(r.status));
         const posts = toPosts(await r.json());
+        await honorReady;
         if (mine !== turn) return;
         if (reset) list.replaceChildren();
         list.append(...posts.map(item));
@@ -110,12 +142,13 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
     const str = (v: string) => ({ stringValue: v });
 
     // 운영자에게 텔레그램 알림. 실패해도 제안에는 영향이 없다.
-    function tell(topic: string, text: string, nickname: string) {
+    // 이름은 알림에 싣지 않는다(외부 중계를 거치지 않게). 관리자 방에서 확인한다.
+    function tell(topic: string, text: string, named: boolean) {
       if (!cfg.notify || emulated()) return;
       fetch(cfg.notify, {
         method: "POST", mode: "no-cors", headers: { "content-type": "text/plain;charset=utf-8" },
         // field·consent·contact는 알림 중계 코드를 새로 배포하기 전에도 내용이 보이게 하는 값이다.
-        body: JSON.stringify({ kind: "suggestion", topic: label(topic), body: text, nickname: nickname || "(없음)", field: `제안 글 · ${label(topic)}`, avatar: "💬", consent: "바로 공개됨", contact: text }),
+        body: JSON.stringify({ kind: "suggestion", topic: label(topic), body: text, nickname: named ? "승인 기다림 (관리자 방에서 확인)" : "(없음)", field: `제안 글 · ${label(topic)}`, avatar: "💬", consent: "바로 공개됨", contact: text }),
       }).catch(() => {});
     }
 
@@ -126,7 +159,7 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
       const draft = {
         topic: String(fd.get("topic") || ""),
         body: String(fd.get("body") || "").replace(/\r\n/g, "\n").replace(/\n{4,}/g, "\n\n\n").trim(),
-        nickname: String(fd.get("nickname") || "").trim(),
+        name: String(fd.get("name") || "").trim(),
       };
       const bad = problem(draft);
       if (bad) { msg.textContent = bad; return; }
@@ -138,20 +171,22 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
       button.disabled = true;
       msg.textContent = "올리는 중입니다…";
       try {
-        const r = await post(":commit", { writes: [{
-          update: {
-            name: docName(newId()),
-            fields: { topic: str(draft.topic), body: str(draft.body), nickname: str(draft.nickname) },
-          },
+        const id = newId();
+        const write = (name: string, fields: Record<string, { stringValue: string }>) => ({
+          update: { name, fields },
           currentDocument: { exists: false },
           updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }],
-        }] });
+        });
+        // 이름은 공개 글에 넣지 않고, 관리자만 읽는 곳에 함께 맡긴다.
+        const writes = [write(docName(id), { topic: str(draft.topic), body: str(draft.body), nickname: str("") })];
+        if (draft.name) writes.push(write(docName(id).replace("/suggestions/", "/suggestionNames/"), { name: str(draft.name) }));
+        const r = await post(":commit", { writes });
         if (!r.ok) throw new Error(String(r.status));
         try { localStorage.setItem("suggest-sent", String(Date.now())); } catch { /* 무시 */ }
-        tell(draft.topic, draft.body, draft.nickname);
+        tell(draft.topic, draft.body, !!draft.name);
         form.reset();
         count.textContent = "0";
-        msg.textContent = "올렸어요. 고맙습니다!";
+        msg.textContent = draft.name ? "올렸어요. 이름은 운영자가 확인하고 승인하면 자동으로 올라가요. 고맙습니다!" : "올렸어요. 고맙습니다!";
         await load(true);
       } catch {
         msg.textContent = "지금은 올리지 못했습니다. fundamentalrights2026@gmail.com 으로 보내 주세요.";
@@ -165,6 +200,9 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
 <style>
   .suggest { word-break: keep-all; overflow-wrap: break-word; }
   .rule { padding: .7rem 1rem; border: 2px solid var(--accent); border-radius: 12px; }
+  .rule p { margin: .3rem 0; }
+  .hall { list-style: none; padding: 0; margin: 0 0 3.2rem; display: flex; flex-wrap: wrap; gap: .6rem; }
+  .hall :global(li) { padding: .3rem .9rem; font-weight: 700; background: var(--card); border: 2px solid var(--accent); border-radius: 999px; }
   .box { margin: 1rem 0 3.2rem; padding: 1rem 1.2rem; border: 1px solid var(--muted); border-radius: 12px; }
   .row { display: grid; gap: .2rem; margin: 0 0 .9rem; }
   .row > span { font-weight: 700; }
@@ -174,6 +212,7 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
   .send { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
   button { min-height: 48px; padding: 0 1.4rem; font: inherit; font-weight: 700; color: var(--brand-fg); background: var(--brand); border: 2px solid var(--brand); border-radius: 8px; cursor: pointer; }
   button:disabled { opacity: .6; cursor: default; }
+  :global(:root[data-contrast="high"]) button { border-color: var(--brand-fg); }
   .msg { font-weight: 700; }
   .posts { list-style: none; padding: 0; display: grid; gap: .8rem; }
   .posts :global(li) { padding: .7rem 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }

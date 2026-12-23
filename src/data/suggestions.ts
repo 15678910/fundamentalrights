@@ -8,4 +8,4 @@ export const topics = [
   { id: "etc", label: "그 밖" },
 ] as const;
 
-export const limits = { bodyMin: 5, bodyMax: 500, nicknameMax: 12, page: 30 } as const;
+export const limits = { bodyMin: 5, bodyMax: 500, nameMax: 12, page: 30, honor: 500 } as const;
