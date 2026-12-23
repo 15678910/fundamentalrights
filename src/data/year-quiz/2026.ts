@@ -1,4 +1,4 @@
-// 2026년 기본권 침해 사례 퀴즈. 헌법재판소 결정, 법원 판결, 국가인권위원회 판단만 담았다(자료 확인은 2026-12-22까지, 화면 표시는 소유자 지시로 12-24).
+// 2026년 기본권 침해 사례 퀴즈. 헌법재판소 결정, 법원 판결, 국가인권위원회 판단만 담았다(2026-12-23까지).
 // 헌법불합치는 정해진 기한까지 그 법이 계속 적용되고, 인권위 판단은 권고라는 점을 해설에 밝힌다.
 import type { YearQuiz } from "./index";
 import elementary from "./2026-elementary";
@@ -8,7 +8,7 @@ import general from "./2026-general";
 
 const quiz: YearQuiz = {
   year: 2026,
-  asOf: "2026-12-24",
+  asOf: "2026-12-23",
   levels: { elementary, middle, high, general },
   bonus: {
     question: "초·중·고 교사는 지금 정당에 가입할 수 없어요. 이 법에 대해 지금까지 나온 판단으로 맞는 것은 무엇일까요?",
