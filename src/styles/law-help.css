@@ -54,3 +54,4 @@ a.lh-card strong { color: var(--accent); }
 .lh-ask { margin: .8rem 0; }
 .lh-ask h4 { margin: 0 0 .4rem; }
 .lh-ask .lh-btns { align-items: center; margin-bottom: 0; }
+.lh-slot { padding: .1em .25em; border-radius: 4px; background: color-mix(in srgb, var(--accent) 16%, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }

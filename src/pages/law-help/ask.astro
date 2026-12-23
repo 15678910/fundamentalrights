@@ -4,6 +4,18 @@ import LawNotice from "../../components/law-help/LawNotice.astro";
 import { ASK_GROUPS, fullQuestion } from "../../data/law-help/ask-ai";
 import "../../styles/law-help.css";
 const base = import.meta.env.BASE_URL;
+
+// 바꾸기 전·뒤 예시. 바꾸기 전 글은 아래 질문 예시의 첫 문장을 그대로 가져와, 질문을 고치면 함께 바뀐다.
+const [paperQ, eventQ] = ASK_GROUPS.find((g) => g.id === "common")!.questions;
+const EXAMPLES = [
+  { title: "서류를 받았을 때", q: paperQ, fills: ["법원", "지급명령"] },
+  { title: "겪은 일을 물어볼 때", q: eventQ, fills: ["식당에서 석 달 일했는데 마지막 달 월급을 받지 못했습니다."] },
+].map(({ title, q, fills }) => {
+  // 홀수 번째 조각이 [대괄호]다.
+  const parts = q.text.slice(0, q.text.indexOf(".") + 1).split(/(\[[^\]]+\])/);
+  if (parts.length !== fills.length * 2 + 1) throw new Error(`예시의 대괄호 수가 질문과 다릅니다: ${title}`);
+  return { title, before: parts, after: parts.map((p, i) => (i % 2 ? fills[(i - 1) / 2] : p)) };
+});
 ---
 <BaseLayout title="AI에게 질문하는 법 — 법률 도움" description="쓰고 있는 AI에게 법률 문제를 물어볼 때 쓸 수 있는 질문 예시와 답을 확인하는 방법입니다.">
   <div class="lh">
@@ -19,6 +31,24 @@ const base = import.meta.env.BASE_URL;
         <li><strong>기한이 가까우면 상담이 먼저입니다.</strong> 기한을 넘기면 되돌리기 어려운 경우가 많습니다. <a class="lh-tap" href="tel:132">대한법률구조공단 132</a></li>
       </ul>
     </div>
+
+    <h2>사용하는 방법</h2>
+    <ol class="lh-list">
+      <li>내 상황에 맞는 질문을 골라 <strong>질문 복사</strong>를 누릅니다.</li>
+      <li>쓰고 있는 AI를 열고, 글 쓰는 칸에 붙여 넣습니다. 컴퓨터는 Ctrl+V(맥은 ⌘+V), 휴대폰은 칸을 길게 눌러 <strong>붙여넣기</strong>를 고릅니다.</li>
+      <li><strong>[대괄호]를 기호까지 지우고</strong>, 그 자리에 내 상황을 적습니다. 나머지 글은 그대로 둡니다.</li>
+      <li>보내기를 누릅니다.</li>
+    </ol>
+    {EXAMPLES.map((e) => (
+      <div class="lh-card lh-ask">
+        <h3>예시: {e.title}</h3>
+        <p><span class="lh-tag">바꾸기 전</span></p>
+        <p>{e.before.map((t, i) => (i % 2 ? <strong class="lh-slot">{t}</strong> : t))}</p>
+        <p><span class="lh-tag">바꾼 뒤</span></p>
+        <p>{e.after.map((t, i) => (i % 2 ? <strong class="lh-slot">{t}</strong> : t))}</p>
+      </div>
+    ))}
+    <p>서류 이름은 보통 서류 맨 위에 크게 적혀 있습니다.</p>
 
     <h2>질문 예시</h2>
     <p>[대괄호] 부분을 내 상황에 맞게 바꾸어 쓸 수 있습니다.</p>
