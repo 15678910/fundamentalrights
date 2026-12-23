@@ -1,6 +1,6 @@
 ---
 // 메인 첫 화면의 3D 그림. CSS만 쓰고 3D 라이브러리는 쓰지 않는다.
-// 순서(26초, 한 번만): 셋이 따로 돌기 → 어깨동무 → 다시 따로 돌기 → 어깨동무로 마무리(그대로 멈춤).
+// 순서(32초, 한 번만): 셋이 따로 돌기 → 어깨동무하고 좌우로 춤 → 다시 따로 돌기 → 어깨동무하고 춤춘 뒤 멈춤.
 // 세 모양은 천지인·원방각 사상에서 왔다: 동그라미(하늘) · 네모(땅) · 세모(사람).
 // 어깨동무할 때는 동그라미가 가운데 선다(세모 · 동그라미 · 네모).
 // 도는 동안에는 뒤에서 작게, 앞으로 나오면 크게 보인다(시계 반대 방향, 동그라미 → 세모 → 네모).
@@ -29,6 +29,7 @@ const hand = (d: string) => {
 };
 ---
 <div class="orbit" id="mascot-orbit">
+  <div class="orbit-dance">
   <svg class="arms arms-back" viewBox={armsView} xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke-linecap="round">
     {arms.map((a) => (
       <g>
@@ -37,7 +38,7 @@ const hand = (d: string) => {
       </g>
     ))}
   </svg>
-  <div class="orbit-stage" role="img" aria-label="세모, 네모, 동그라미 모양의 기본권 친구들이 따로 돌며 인사하다가 동그라미를 가운데 두고 어깨동무하는 모습">
+  <div class="orbit-stage" role="img" aria-label="세모, 네모, 동그라미 모양의 기본권 친구들이 따로 돌며 인사하다가 동그라미를 가운데 두고 어깨동무하고 좌우로 춤추는 모습">
     {friends.map((f) => (
       <div class={`orbit-item is-${f.shape}`}>
         <svg viewBox={f.view} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -57,6 +58,7 @@ const hand = (d: string) => {
       </g>
     ))}
   </svg>
+  </div>
   <button type="button" class="orbit-btn no-print" id="mascot-orbit-btn" aria-label="그림 멈추기" hidden>
     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
       <path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /><path class="i-play" d="M8 5v14l11-7z" />
@@ -66,7 +68,7 @@ const hand = (d: string) => {
 </div>
 
 <style>
-  .orbit { position: relative; max-width: 420px; margin: 0 auto; container-type: inline-size; }
+  .orbit { position: relative; max-width: 420px; margin: 0 auto; container-type: inline-size; overflow-x: clip; }
   .orbit-stage { position: relative; height: 56cqw; perspective: 100cqw; transform-style: preserve-3d; }
   /* 기본 모양이 어깨동무다. 움직임은 그 위에 덮어서 보여 주므로, 끝나거나 움직임을 끄면 어깨동무가 남는다. */
   .orbit-item {
@@ -104,6 +106,25 @@ const hand = (d: string) => {
     0%, 39.615% { opacity: 1; } 41.923%, 50.769% { opacity: 0; }
     52.692%, 97.308% { opacity: 1; } 100% { opacity: 0; }
   }
+  /* 어깨동무 춤: 10.9~13.3초와 26~31.8초에 좌우로 흔든다. */
+  .orbit-dance { position: relative; transform-origin: 50% 46cqw; animation: orbit-dance 32s ease-in-out both; }
+  @keyframes orbit-dance {
+    0%, 34.062% { transform: translateX(0cqw) rotate(0deg); }
+    35% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    36.875% { transform: translateX(3.5cqw) rotate(6deg); }
+    38.75% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    40.312% { transform: translateX(3.5cqw) rotate(6deg); }
+    41.562%, 81.25% { transform: translateX(0cqw) rotate(0deg); }
+    82.344% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    84.531% { transform: translateX(3.5cqw) rotate(6deg); }
+    86.719% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    88.906% { transform: translateX(3.5cqw) rotate(6deg); }
+    91.094% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    93.281% { transform: translateX(3.5cqw) rotate(6deg); }
+    95.469% { transform: translateX(-3.5cqw) rotate(-6deg); }
+    97.656% { transform: translateX(3.5cqw) rotate(6deg); }
+    99.375%, 100% { transform: translateX(0cqw) rotate(0deg); }
+  }
   /* 따로 도는 동안에만 통통 뛴다. 어깨동무할 때는 팔이 어긋나지 않게 가만히 선다. */
   .orbit :global(.bob) { animation: orbit-hop 26s ease-in-out both; animation-delay: 0s !important; }
   @keyframes orbit-hop {
@@ -120,15 +141,15 @@ const hand = (d: string) => {
   .orbit-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .orbit .i-play, .orbit .i-replay, .orbit.is-paused .i-pause, .orbit.is-done .i-pause, .orbit.is-done .i-play { display: none; }
   .orbit.is-paused .i-play, .orbit.is-done .i-replay { display: inline; }
-  .orbit.is-paused .orbit-item, .orbit.is-paused .arms, .orbit.is-paused :global(.arm-in),
+  .orbit.is-paused .orbit-dance, .orbit.is-paused .orbit-item, .orbit.is-paused .arms, .orbit.is-paused :global(.arm-in),
   .orbit.is-paused :global(.bob), .orbit.is-paused :global(.wave), .orbit.is-paused :global(.blink),
   .orbit.is-done :global(.wave), .orbit.is-done :global(.blink) { animation-play-state: paused; }
   /* 처음부터 다시 볼 때 잠깐 붙였다 뗀다. */
-  .orbit.is-reset .orbit-item, .orbit.is-reset .arms, .orbit.is-reset :global(.arm-in), .orbit.is-reset :global(.bob) { animation: none; }
+  .orbit.is-reset .orbit-dance, .orbit.is-reset .orbit-item, .orbit.is-reset .arms, .orbit.is-reset :global(.arm-in), .orbit.is-reset :global(.bob) { animation: none; }
   /* 고대비(검은 바탕)에서는 어두운 팔다리가 묻히므로 흰 테두리를 두른다. */
   :global(:root[data-contrast="high"]) .orbit-item svg { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
   @media (prefers-reduced-motion: reduce) {
-    .orbit:not(.is-asked) .orbit-item, .orbit:not(.is-asked) .arms,
+    .orbit:not(.is-asked) .orbit-dance, .orbit:not(.is-asked) .orbit-item, .orbit:not(.is-asked) .arms,
     .orbit:not(.is-asked) :global(.arm-in), .orbit:not(.is-asked) :global(.bob) { animation: none; }
   }
 </style>
@@ -158,7 +179,7 @@ const hand = (d: string) => {
       show();
     });
     orbit.addEventListener("animationend", (e) => {
-      if (e.animationName !== "orbit-seq") return;
+      if (e.animationName !== "orbit-dance") return; // 가장 늦게 끝나는 움직임
       done = true;
       show();
     });
