@@ -68,7 +68,7 @@ const dataJson = JSON.stringify(pool);
             <strong id="pool-count"></strong>개 문제를 풀게 됩니다.
           </p>
 
-          <button id="btn-start" style="background:var(--accent);color:#fff;border:none;border-radius:999px;padding:.75rem 2.5rem;font-size:1.05rem;font-weight:700;cursor:pointer;font-family:inherit">
+          <button id="btn-start" class="pill-btn main-btn">
             퀴즈 시작
           </button>
 
@@ -77,7 +77,7 @@ const dataJson = JSON.stringify(pool);
               전에 헷갈렸던 문제가 <strong id="review-count"></strong>개 모여 있어요.<br>
               다시 풀어서 내 것으로 만들어 봐요. 맞히면 목록에서 빠져요.
             </p>
-            <button id="btn-review" class="sub-btn">📌 헷갈린 문제 다시 풀기</button>
+            <button id="btn-review" class="pill-btn">📌 헷갈린 문제 다시 풀기</button>
             <button id="btn-review-clear" class="link-btn">기록 지우기</button>
           </div>
         </div>
@@ -102,7 +102,7 @@ const dataJson = JSON.stringify(pool);
           <div id="q-options" style="display:flex;flex-direction:column;gap:.6rem"></div>
           <div id="q-explanation" style="display:none;margin-top:1.25rem;padding:1rem 1.1rem;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:.92rem;line-height:1.6"></div>
           <div style="text-align:right;margin-top:1.25rem">
-            <button id="btn-next" style="display:none;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:.6rem 1.8rem;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit">
+            <button id="btn-next" class="pill-btn" style="display:none">
               다음 문제
             </button>
           </div>
@@ -123,9 +123,9 @@ const dataJson = JSON.stringify(pool);
             <h3 style="margin:0 0 .5rem;font-size:1.05rem">📌 이번에 헷갈린 문제</h3>
             <p style="margin:0 0 .6rem;color:var(--muted);word-break:keep-all;overflow-wrap:break-word">틀려도 괜찮아요. 다시 풀면 더 오래 기억돼요.</p>
             <ul id="result-wrong-list" style="margin:0 0 1rem;padding-left:1.2rem;line-height:1.7;word-break:keep-all;overflow-wrap:break-word"></ul>
-            <button id="btn-retry-wrong" class="sub-btn">틀린 문제만 다시 풀기</button>
+            <button id="btn-retry-wrong" class="pill-btn">틀린 문제만 다시 풀기</button>
           </div>
-          <button id="btn-retry" style="background:var(--accent);color:#fff;border:none;border-radius:999px;padding:.75rem 2.5rem;font-size:1.05rem;font-weight:700;cursor:pointer;font-family:inherit">
+          <button id="btn-retry" class="pill-btn main-btn">
             다시 풀기
           </button>
         </div>
@@ -195,29 +195,36 @@ const dataJson = JSON.stringify(pool);
     background: #450a0a;
     color: #fecaca;
   }
-  #btn-start:focus-visible,
-  #btn-next:focus-visible,
-  #btn-retry:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-  }
-  #btn-start:hover, #btn-retry:hover, #btn-next:hover {
-    opacity: .88;
-  }
-
-  /* 헷갈린 문제 다시 풀기 */
-  .sub-btn {
+  /* 단추: 평소에는 흰 바탕에 검정 테두리, 마우스를 대면 단추마다 정한 색(--c)으로 바뀐다 */
+  .pill-btn, .cat-btn {
+    --line: #000;
     min-height: 48px;
-    background: transparent;
-    color: var(--accent);
-    border: 2px solid var(--accent);
+    background: var(--bg);
+    color: var(--line);
+    border: 2px solid var(--line);
     border-radius: 999px;
-    padding: .6rem 1.6rem;
-    font-size: 1rem;
     font-weight: 700;
     font-family: inherit;
     cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
   }
+  .pill-btn { padding: .6rem 1.6rem; font-size: 1rem; }
+  .main-btn { padding: .75rem 2.5rem; font-size: 1.05rem; }
+  .cat-btn { padding: .5rem 1.1rem; font-size: 1.02rem; line-height: 1.4; }
+  :root[data-contrast="high"] .pill-btn, :root[data-contrast="high"] .cat-btn { --line: var(--fg); }
+  /* 손가락으로 누르는 화면에서는 색이 남아 있지 않게, 마우스가 있을 때만 바꾼다 */
+  @media (hover: hover) {
+    .pill-btn:hover, .cat-btn:hover { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); color: #fff; }
+    :root[data-contrast="high"] .pill-btn:hover, :root[data-contrast="high"] .cat-btn:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+  }
+  .pill-btn:focus-visible, .cat-btn:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+  /* 고른 단추는 체크 표시와 굵은 테두리로 분명하게 보여 준다(색만으로 구분하지 않는다) */
+  .cat-btn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--line); }
+  .cat-btn[aria-pressed="true"]::before { content: "✓ "; }
+
   .link-btn {
     min-height: 48px;
     background: none;
@@ -229,37 +236,11 @@ const dataJson = JSON.stringify(pool);
     cursor: pointer;
     padding: .5rem .9rem;
   }
-  .sub-btn:hover, .link-btn:hover { opacity: .85; }
-  .sub-btn:focus-visible, .link-btn:focus-visible {
+  .link-btn:hover { opacity: .85; }
+  .link-btn:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
   }
-
-  /* Category selector buttons */
-  .cat-btn {
-    border-radius: 999px;
-    padding: .5rem 1.1rem;
-    font-size: 1.02rem;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: opacity .15s, box-shadow .15s, border-color .15s;
-    line-height: 1.4;
-  }
-  .cat-btn:hover {
-    filter: brightness(1.12);
-  }
-  .cat-btn:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
-  }
-  /* 고른 단추는 체크 표시와 굵은 테두리로 분명하게 보여 준다(색만으로 구분하지 않는다) */
-  .cat-btn[aria-pressed="true"] {
-    box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--fg) !important;
-    border-color: transparent !important;
-  }
-  .cat-btn[aria-pressed="true"]::before { content: "✓ "; }
 </style>
 
 <script src={`${base}scripts/mastery.js`} is:inline></script>
@@ -331,8 +312,6 @@ const dataJson = JSON.stringify(pool);
     allBtn.className = 'cat-btn';
     allBtn.textContent = '전체';
     allBtn.setAttribute('aria-pressed', 'true');
-    allBtn.style.background = 'var(--accent)';
-    allBtn.style.color = '#fff';
     allBtn.dataset.cat = '';
     allBtn.addEventListener('click', function () { selectCategory(null, allBtn); });
     catButtonsEl.appendChild(allBtn);
@@ -343,8 +322,7 @@ const dataJson = JSON.stringify(pool);
       btn.className = 'cat-btn';
       btn.textContent = info.label;
       btn.setAttribute('aria-pressed', 'false');
-      btn.style.background = info.color;
-      btn.style.color = '#fff';
+      btn.style.setProperty('--c', info.color);
       btn.dataset.cat = key;
       btn.addEventListener('click', function () { selectCategory(key, btn); });
       catButtonsEl.appendChild(btn);
@@ -358,14 +336,6 @@ const dataJson = JSON.stringify(pool);
     allBtns.forEach(function (b) {
       var isSelected = (key == null ? b.dataset.cat === '' : b.dataset.cat === key);
       b.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-      b.style.opacity = '1';
-      if (isSelected) {
-        b.style.boxShadow = '0 0 0 3px rgba(0,0,0,.2)';
-        b.style.borderColor = 'rgba(255,255,255,.5)';
-      } else {
-        b.style.boxShadow = '';
-        b.style.borderColor = 'transparent';
-      }
     });
     updatePoolCount();
   }
@@ -383,8 +353,6 @@ const dataJson = JSON.stringify(pool);
     allBtn.className = 'cat-btn';
     allBtn.textContent = '전체';
     allBtn.setAttribute('aria-pressed', 'true');
-    allBtn.style.background = 'var(--accent)';
-    allBtn.style.color = '#fff';
     allBtn.dataset.level = '';
     allBtn.addEventListener('click', function () { selectLevel(null, allBtn); });
     levelButtonsEl.appendChild(allBtn);
@@ -393,8 +361,7 @@ const dataJson = JSON.stringify(pool);
       btn.className = 'cat-btn';
       btn.textContent = lv.key;
       btn.setAttribute('aria-pressed', 'false');
-      btn.style.background = lv.color;
-      btn.style.color = '#fff';
+      btn.style.setProperty('--c', lv.color);
       btn.dataset.level = lv.key;
       btn.addEventListener('click', function () { selectLevel(lv.key, btn); });
       levelButtonsEl.appendChild(btn);
@@ -407,14 +374,6 @@ const dataJson = JSON.stringify(pool);
     allBtns.forEach(function (b) {
       var isSelected = (key == null ? b.dataset.level === '' : b.dataset.level === key);
       b.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-      b.style.opacity = '1';
-      if (isSelected) {
-        b.style.boxShadow = '0 0 0 3px rgba(0,0,0,.2)';
-        b.style.borderColor = 'rgba(255,255,255,.5)';
-      } else {
-        b.style.boxShadow = '';
-        b.style.borderColor = 'transparent';
-      }
     });
     updatePoolCount();
   }
