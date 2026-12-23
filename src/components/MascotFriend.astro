@@ -47,8 +47,8 @@ const { shape } = Astro.props;
   <rect x="172" y="126" width="14" height="7" rx="3" fill="#e11d2a" transform="rotate(-12 179 129)"/>
   <rect x="200" y="126" width="14" height="7" rx="3" fill="#e11d2a" transform="rotate(12 207 129)"/>
   <!-- 빨간 팔 -->
-  <g class="arm-in" fill="none" stroke="#e11d2a" stroke-width="3" stroke-linecap="round">
-    <path d="M166 80 q-12 2 -16 12"/>
+  <g fill="none" stroke="#e11d2a" stroke-width="3" stroke-linecap="round">
+    <path class="arm-in" d="M166 80 q-12 2 -16 12"/>
     <path d="M220 80 q12 2 16 12"/>
   </g>
   <!-- 얼굴 -->
@@ -73,9 +73,9 @@ const { shape } = Astro.props;
   <g class="arm-in">
     <path d="M282 84 L268 80" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
     <circle cx="266" cy="80" r="4" fill="#1f2937"/>
+    <path d="M338 84 L352 80" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="354" cy="80" r="4" fill="#1f2937"/>
   </g>
-  <path d="M338 84 L352 80" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="354" cy="80" r="4" fill="#1f2937"/>
   <!-- 얼굴 -->
   <g fill="none" stroke="#1f2937" stroke-width="2"><circle cx="301" cy="82" r="7"/><circle cx="319" cy="82" r="7"/><path d="M308 82 h4"/></g>
   <circle class="blink" cx="301" cy="82" r="3" fill="#1f2937"/>

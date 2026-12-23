@@ -1,7 +1,9 @@
 ---
 // 메인 첫 화면의 3D 그림. CSS만 쓰고 3D 라이브러리는 쓰지 않는다.
 // 순서(26초, 한 번만): 셋이 따로 돌기 → 어깨동무 → 다시 따로 돌기 → 어깨동무로 마무리(그대로 멈춤).
-// 도는 동안에는 뒤에서 작게, 앞으로 나오면 크게 보인다(시계 반대 방향, 세모 → 네모 → 동그라미).
+// 세 모양은 천지인·원방각 사상에서 왔다: 동그라미(하늘) · 네모(땅) · 세모(사람).
+// 어깨동무할 때는 동그라미가 가운데 선다(세모 · 동그라미 · 네모).
+// 도는 동안에는 뒤에서 작게, 앞으로 나오면 크게 보인다(시계 반대 방향, 동그라미 → 세모 → 네모).
 // 기기에서 움직임을 줄여 둔 사람에게는 어깨동무 그림을 멈춰 보여 주고, 단추를 눌렀을 때만 움직인다.
 import MascotFriend from "./MascotFriend.astro";
 const friends = [
@@ -10,16 +12,16 @@ const friends = [
   { shape: "circle", view: "255 16 110 120", cx: 310 },
 ] as const;
 // 어깨동무 팔을 그리는 좌표: x는 무대 가운데에서 잰 거리, y는 MascotFriend의 y와 같다.
-// 세 친구의 가운데는 x = -68(세모), -7(네모), 56(동그라미)이고 1칸은 무대 너비의 0.36%다.
+// 세 친구의 가운데는 x = -53(세모), 0(동그라미), 58(네모)이고 1칸은 무대 너비의 0.36%다.
 const armsView = "-138.89 -2.33 277.78 155.56";
 const INK = "#1f2937";
 const RED = "#e11d2a";
 // 팔은 친구의 등 뒤로 지나가(몸에 가려짐) 반대쪽 어깨로 나오고(back), 손이 그 어깨 앞으로 내려온다(front).
 const arms = [
-  { color: INK, back: "M-50 92 Q-22 66 22 68", front: "M22 68 q-2 1 -5 3" },                 // 세모 → 네모 어깨
-  { color: INK, back: "M32 92 Q8 66 -36 68", front: "M-36 68 q2 1 5 3" },                    // 동그라미 → 네모 어깨
-  { color: RED, back: "M-28 82 C-36 44 -66 38 -78 62", front: "M-78 62 q-1 3 1 4" },         // 네모 → 세모 어깨
-  { color: RED, back: "M14 82 C22 40 66 36 80 65", front: "M80 65 q1 3 -2 5" },              // 네모 → 동그라미 어깨
+  { color: INK, back: "M-16 86 C-28 44 -62 48 -74 88", front: "M-74 88 q-1 3 1 4" },        // 동그라미 → 세모 어깨
+  { color: INK, back: "M16 86 C28 40 70 40 86 83", front: "M86 83 q1 3 -2 5" },              // 동그라미 → 네모 어깨
+  { color: INK, back: "M-50 98 Q-12 92 24 99", front: "M24 99 q-2 1 -4 3" },                 // 세모 → 동그라미 어깨
+  { color: RED, back: "M50 98 Q12 92 -24 99", front: "M-24 99 q2 1 4 3" },                   // 네모 → 동그라미 어깨
 ];
 const hand = (d: string) => {
   const [x, y, , , dx, dy] = d.match(/-?\d+/g)!.map(Number);
@@ -35,7 +37,7 @@ const hand = (d: string) => {
       </g>
     ))}
   </svg>
-  <div class="orbit-stage" role="img" aria-label="세모, 네모, 동그라미 모양의 기본권 친구들이 따로 돌며 인사하다가 서로 어깨동무하는 모습">
+  <div class="orbit-stage" role="img" aria-label="세모, 네모, 동그라미 모양의 기본권 친구들이 따로 돌며 인사하다가 동그라미를 가운데 두고 어깨동무하는 모습">
     {friends.map((f) => (
       <div class={`orbit-item is-${f.shape}`}>
         <svg viewBox={f.view} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -74,9 +76,9 @@ const hand = (d: string) => {
   }
   .orbit-item svg { display: block; width: 100%; height: auto; overflow: visible; }
   /* --a: 도는 원에서 처음 서는 각도, --x: 어깨동무할 때 가운데에서 옆으로 떨어진 거리 */
-  .is-triangle { --a: 0deg; --x: -24.48cqw; }
-  .is-square { --a: 240deg; --x: -2.52cqw; }
-  .is-circle { --a: 120deg; --x: 20.16cqw; }
+  .is-triangle { --a: 240deg; --x: -19.08cqw; }
+  .is-square { --a: 120deg; --x: 20.88cqw; }
+  .is-circle { --a: 0deg; --x: 0cqw; }
   /* 0~9초 따로 돌기, 10.5~13.5초 어깨동무, 15~24초 따로 돌기, 25.5초부터 어깨동무 */
   @keyframes orbit-seq {
     0%, 2.885% { transform: translate(0cqw, 0cqw) rotateX(-10deg) rotateY(var(--a)) translateZ(38cqw) rotateY(calc(-1 * var(--a))) rotateX(10deg) scale(1); }
