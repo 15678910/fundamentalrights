@@ -171,4 +171,34 @@ is(await save(`suggestions/${key(500)}`, post, null, "createdAt"), 403, "지운 
 is(await call("DELETE", `/honor/${key(500)}`, admin), 200, "관리자: 명예의 전당에서만 지우기");
 is(await save(`suggestions/${key(500)}`, post, null, "createdAt"), 403, "지운 번호 다시 쓰기: 맡긴 이름이 남아 있으면 금지");
 
+// 반영 소식: 관리자만 쓰고 고치고 지운다. 누구나 읽는다. 글이 있어야 달 수 있다.
+is(await pair(600, "소식글"), 200, "소식: 준비");
+const reply = { body: s("글씨를 키웠습니다.") };
+const tell = (k, fields, auth, stamp = "updatedAt") => save(`replies/${key(k)}`, fields, auth, stamp);
+for (const [who, auth] of Object.entries(outsiders)) is(await tell(600, reply, auth), 403, `${who}: 반영 소식 쓰기`);
+is(await tell(600, reply, admin), 200, "관리자: 반영 소식 달기");
+is(await tell(600, { body: s("글씨를 더 키웠습니다.") }, admin), 200, "관리자: 반영 소식 고치기");
+is(await call("GET", `/replies/${key(600)}`, null), 200, "반영 소식: 누구나 읽기");
+const replyList = (limit, more = {}) => call("POST", ":runQuery", null, { structuredQuery: { from: [{ collectionId: "replies" }], ...(limit ? { limit } : {}), ...more } });
+is(await replyList(30), 200, "반영 소식: 30개까지 목록");
+is(await replyList(30, { where: { fieldFilter: { field: { fieldPath: "__name__" }, op: "IN", value: { arrayValue: { values: [{ referenceValue: doc(`replies/${key(600)}`) }] } } } } }), 200, "반영 소식: 화면이 쓰는 글 번호 읽기");
+is(await replyList(31), 403, "반영 소식: 30개 넘게 금지");
+is(await replyList(0), 403, "반영 소식: 개수 제한 없이 금지");
+is(await replyList(10, { offset: 1 }), 403, "반영 소식: 건너뛰어 읽기 금지");
+for (const [who, auth] of Object.entries(outsiders)) {
+  is(await tell(600, { body: s("바꿔치기") }, auth), 403, `${who}: 반영 소식 고치기`);
+  is(await call("DELETE", `/replies/${key(600)}`, auth), 403, `${who}: 반영 소식 지우기`);
+}
+is(await tell(601, reply, admin), 403, "반영 소식: 없는 글에는 못 단다");
+const badReplies = { "너무 긴 소식": { body: s("가".repeat(301)) }, "빈 소식": { body: s("   ") }, "다른 항목 끼워 넣기": { ...reply, updatedBy: s("admin@example.com") }, "방향 문자": { body: s("고쳤어요 \u202E") }, "줄바꿈 도배": { body: s("가\n\n\n\n나") } };
+for (const [why, fields] of Object.entries(badReplies)) is(await tell(600, fields, admin), 403, `반영 소식: ${why}`);
+is(await tell(600, reply, admin, false), 403, "반영 소식: 시각 빠뜨리기");
+is(await call("POST", ":commit", admin, { writes: ["suggestions", "suggestionNames", "honor", "replies"].map((c) => ({ delete: doc(`${c}/${key(600)}`) })) }), 200, "관리자: 글과 함께 반영 소식 지우기");
+is(await call("GET", `/replies/${key(600)}`, null), 404, "지운 반영 소식은 보이지 않는다");
+is(await call("POST", ":commit", admin, { writes: ["suggestions", "suggestionNames", "honor", "replies"].map((c) => ({ delete: doc(`${c}/${key(2)}`) })) }), 200, "관리자: 소식 없는 글 지우기");
+is(await pair(700, "남은소식"), 200, "소식: 남는 경우 준비");
+is(await tell(700, reply, admin), 200, "소식: 남는 경우 달기");
+is(await call("POST", ":commit", admin, { writes: ["suggestions", "suggestionNames"].map((c) => ({ delete: doc(`${c}/${key(700)}`) })) }), 200, "소식: 글만 지우기");
+is(await save(`suggestions/${key(700)}`, post, null, "createdAt"), 403, "지운 번호 다시 쓰기: 반영 소식이 남아 있으면 금지");
+
 console.log(`규칙 시험 ${n}개 통과`);

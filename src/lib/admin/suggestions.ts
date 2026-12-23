@@ -1,5 +1,6 @@
 /** 관리자 방의 제안 글 목록과 지우기. 남이 쓴 글은 textContent로만 넣는다. */
-import { topics } from "../../data/suggestions";
+import { limits, topics } from "../../data/suggestions";
+import { replyProblem } from "../suggestions";
 import * as backend from "./backend";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -28,6 +29,50 @@ function run(b: HTMLButtonElement, work: Promise<unknown>, done: () => void, mes
     () => { done(); $("suggest-status").textContent = message; },
     (e) => { b.disabled = false; $("suggest-status").textContent = backend.explain(e); },
   );
+}
+
+/** 반영 소식 칸. 올리면 제안 화면의 그 글 아래에 모두에게 보인다. */
+function replyForm(p: backend.AdminPost) {
+  const box = document.createElement("div");
+  box.className = "post-reply";
+  if (p.reply === null) {
+    box.textContent = "반영 소식을 읽지 못했습니다. 잠시 뒤 「새로 고침」을 눌러 주세요.";
+    return box;
+  }
+  const label = document.createElement("label");
+  label.textContent = "반영 소식 (모두에게 보여요. 이름·연락처는 쓰지 마세요)";
+  const input = document.createElement("textarea");
+  input.rows = 2;
+  input.maxLength = limits.replyMax;
+  input.value = p.reply;
+  input.placeholder = "예: 글씨를 키웠습니다.";
+  label.append(input);
+  const say = (text: string) => { $("suggest-status").textContent = text; note.textContent = text; };
+  const note = document.createElement("span");
+  note.className = "note";
+  note.setAttribute("role", "status");
+  const save = button("", () => {
+    const body = input.value.trim().replace(/\n{4,}/g, "\n\n\n");
+    const bad = replyProblem(body);
+    if (bad) { say(bad); return; }
+    save.disabled = true;
+    backend.saveReply(p.id, body).then(
+      () => { p.reply = body; input.value = body; show(); say("반영 소식을 올렸습니다."); },
+      (e) => say((e as { code?: string }).code === "permission-denied" ? "올리지 못했습니다. 글이 이미 지워졌을 수 있습니다. 「새로 고침」을 눌러 주세요." : backend.explain(e)),
+    ).finally(() => { save.disabled = false; });
+  });
+  const drop = button("소식 지우기", () => {
+    if (!confirm("이 반영 소식을 지울까요? 제안 글은 남습니다.")) return;
+    drop.disabled = true;
+    backend.removeReply(p.id).then(
+      () => { p.reply = ""; input.value = ""; show(); say("반영 소식을 지웠습니다."); },
+      (e) => say(backend.explain(e)),
+    ).finally(() => { drop.disabled = false; });
+  });
+  const show = () => { save.textContent = p.reply ? "소식 고치기" : "반영 소식 올리기"; drop.hidden = !p.reply; };
+  show();
+  box.append(label, save, drop, note);
+  return box;
 }
 
 function item(p: backend.AdminPost) {
@@ -66,8 +111,10 @@ function item(p: backend.AdminPost) {
     li.append(row);
   }
 
-  const del = button("지우기", () => {
-    if (!confirm(`이 글을 지울까요? 맡긴 이름도 함께 지워지고, 되돌릴 수 없습니다.\n\n${p.body.slice(0, 80)}`)) return;
+  li.append(replyForm(p));
+
+  const del = button("글 지우기", () => {
+    if (!confirm(`이 글을 지울까요? 맡긴 이름과 반영 소식도 함께 지워지고, 되돌릴 수 없습니다.\n\n${p.body.slice(0, 80)}`)) return;
     run(del, backend.removeSuggestion(p.id), () => li.remove(), "지웠습니다.");
   });
   li.append(del);

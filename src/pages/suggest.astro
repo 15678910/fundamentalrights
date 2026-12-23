@@ -9,6 +9,12 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
 <BaseLayout title="제안하기">
   <h1>💬 제안하기</h1>
   <div class="suggest" data-suggest={config}>
+    <section class="shared" aria-labelledby="shared-h" hidden>
+      <h2 id="shared-h">📣 나눠 받은 제안</h2>
+      <p class="shared-state" role="status">불러오는 중입니다…</p>
+      <ul class="posts shared-post"></ul>
+    </section>
+
     <p>이 사이트를 더 좋게 만들 생각을 들려주세요. 여러 사람의 생각이 모이면 더 좋은 배움터가 됩니다.</p>
     <div class="rule">
       <p><strong>제안 글은 올리면 바로 모두에게 보여요.</strong></p>
@@ -56,7 +62,7 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
 <script>
   import { limits, topics } from "../data/suggestions";
   import { emulated, firestoreRest, type RestConfig } from "../lib/firestore-rest";
-  import { hall, honorQuery, listQuery, problem, toHonor, toPosts, type Post } from "../lib/suggestions";
+  import { hall, honorQuery, listQuery, postQuery, problem, repliesQuery, sharedId, shareText, toHonor, toPosts, toReplies, type Post, type Reply } from "../lib/suggestions";
 
   const root = document.querySelector<HTMLElement>("[data-suggest]");
   if (root) {
@@ -66,7 +72,7 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
     const form = $<HTMLFormElement>("form");
     const msg = $(".msg");
     const state = $(".state");
-    const list = $(".posts");
+    const list = $(".posts:not(.shared-post)");
     const more = $<HTMLButtonElement>(".more");
     const button = $<HTMLButtonElement>("button[type=submit]");
     const body = $<HTMLTextAreaElement>("textarea");
@@ -99,13 +105,67 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
     }
     const honorReady = loadHonor();
 
+    const replyName = (id: string) => `projects/${cfg.projectId}/databases/(default)/documents/replies/${id}`;
+    async function fetchReplies(ids: string[]): Promise<Map<string, Reply>> {
+      if (!ids.length) return new Map();
+      const r = await post(":runQuery", repliesQuery(ids.map(replyName)));
+      if (!r.ok) throw new Error(String(r.status));
+      return new Map(toReplies(await r.json()).map((x) => [x.id, x]));
+    }
+
+    const day = (at: string) => (at ? new Date(at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "");
+
+    /** 손가락으로 쓰는 기기는 '공유' 창을, 그 밖에는 소식과 주소 복사를 쓴다. */
+    async function share(reply: Reply, out: HTMLElement) {
+      const url = `${location.origin}${location.pathname}?post=${reply.id}`;
+      const text = shareText(reply.body);
+      out.textContent = "";
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        try {
+          await navigator.share({ title: "제안을 반영했어요", text, url });
+          return;
+        } catch (e) {
+          if ((e as Error).name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        out.textContent = "복사했어요. 원하는 곳에 붙여 넣어 주세요.";
+      } catch {
+        out.textContent = `이 주소를 복사해 주세요: ${url}`;
+      }
+    }
+
+    function replyBox(reply: Reply) {
+      const box = document.createElement("div");
+      box.className = "reply";
+      const head = document.createElement("p");
+      head.className = "reply-head";
+      const when = document.createElement("span");
+      when.className = "when";
+      when.textContent = day(reply.updatedAt);
+      head.append("✅ 이렇게 반영했어요 · ", when);
+      const text = document.createElement("p");
+      text.className = "text";
+      text.textContent = reply.body;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "share-reply";
+      button.textContent = "🔗 나누기";
+      const out = document.createElement("p");
+      out.className = "share-msg";
+      out.setAttribute("aria-live", "polite");
+      button.addEventListener("click", () => void share(reply, out));
+      box.append(head, text, button, out);
+      return box;
+    }
+
     // 남이 쓴 글은 textContent로만 넣는다(HTML로 읽지 않는다).
     function item(p: Post) {
       const li = document.createElement("li");
       const head = document.createElement("p");
       head.className = "meta";
-      const when = p.createdAt ? new Date(p.createdAt).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "";
-      head.textContent = `${label(p.topic)} · ${names.get(p.id) ?? (p.nickname || "이름 없음")} · ${when}`;
+      head.textContent = `${label(p.topic)} · ${names.get(p.id) ?? (p.nickname || "이름 없음")} · ${day(p.createdAt)}`;
       const text = document.createElement("p");
       text.className = "text";
       text.textContent = p.body;
@@ -124,7 +184,13 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
         await honorReady;
         if (mine !== turn) return;
         if (reset) list.replaceChildren();
-        list.append(...posts.map(item));
+        const items = posts.map(item);
+        list.append(...items);
+        // 소식은 글을 먼저 보여 준 뒤에 붙인다. 못 읽어도 글은 남는다.
+        fetchReplies(posts.map((p) => p.id)).then((replies) => posts.forEach((p, i) => {
+          const reply = replies.get(p.id);
+          if (reply) items[i].append(replyBox(reply));
+        })).catch(() => {});
         const end = posts.at(-1);
         if (end) oldest = { createdAt: end.createdAt, name: docName(end.id) };
         more.hidden = posts.length < limits.page;
@@ -135,6 +201,31 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
         more.disabled = false;
       }
     }
+    /** 나눈 주소로 들어오면 그 글을 맨 위에 보여 준다. 반영 소식이 달린 글만 올린다(아무 글이나 앞세우지 못하게). */
+    async function showShared(id: string) {
+      const note = $(".shared-state");
+      $(".shared").hidden = false;
+      try {
+        const [r, replies] = await Promise.all([post(":runQuery", postQuery(docName(id))), fetchReplies([id])]);
+        if (!r.ok) throw new Error(String(r.status));
+        const [found] = toPosts(await r.json());
+        const reply = replies.get(id);
+        await honorReady;
+        if (found && reply) {
+          const li = item(found);
+          li.append(replyBox(reply));
+          $(".shared-post").replaceChildren(li);
+          note.textContent = "";
+        } else {
+          note.textContent = "이 제안은 지워졌거나 찾을 수 없어요.";
+        }
+      } catch {
+        note.textContent = "지금은 불러오지 못했습니다.";
+      }
+    }
+    const shared = sharedId(location.search);
+    if (shared) void showShared(shared);
+
     more.addEventListener("click", () => void load(false));
     void load(true);
 
@@ -218,4 +309,13 @@ const config = JSON.stringify({ ...firebase, appCheck, notify: notify.url });
   .posts :global(li) { padding: .7rem 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
   .posts :global(.meta) { margin: 0 0 .2rem; color: var(--muted); }
   .posts :global(.text) { margin: 0; white-space: pre-wrap; }
+  .shared { margin: 0 0 3.2rem; }
+  .shared[hidden] { display: none; }
+  .shared-state:empty { display: none; }
+  .posts :global(.reply) { margin: .7rem 0 0; padding: .6rem .9rem; border-left: 4px solid var(--accent); background: var(--bg); border-radius: 0 8px 8px 0; }
+  .posts :global(.reply-head) { margin: 0 0 .2rem; font-weight: 700; }
+  .posts :global(.when) { white-space: nowrap; }
+  .posts :global(.share-reply) { min-height: 48px; margin: .6rem 0 0; padding: 0 1.2rem; font: inherit; font-weight: 700; color: var(--fg); background: var(--card); border: 2px solid var(--muted); border-radius: 8px; cursor: pointer; }
+  .posts :global(.share-msg) { margin: .4rem 0 0; color: var(--muted); overflow-wrap: anywhere; }
+  .posts :global(.share-msg:empty) { display: none; }
 </style>

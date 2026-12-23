@@ -102,6 +102,7 @@ service cloud.firestore {
         // 이름이 남은 번호는 다시 쓸 수 없다(남의 이름을 가로채지 못하게).
         && !exists(/databases/$(database)/documents/honor/$(id))
         && !exists(/databases/$(database)/documents/suggestionNames/$(id))
+        && !exists(/databases/$(database)/documents/replies/$(id))
         && request.resource.data.keys().hasOnly(['topic', 'body', 'nickname', 'createdAt'])
         && request.resource.data.keys().hasAll(['topic', 'body', 'nickname', 'createdAt'])
         && validTopic(request.resource.data.topic)
@@ -149,6 +150,24 @@ service cloud.firestore {
         && request.resource.data.createdAt == get(/databases/$(database)/documents/suggestions/$(id)).data.createdAt
         && request.resource.data.approvedAt == request.time;
       allow update: if false;
+      allow delete: if isAdmin();
+    }
+    // 반영 소식("이렇게 반영했어요"): 글 번호와 같은 번호로 하나씩. 누구나 읽고, 관리자만 쓰고 고치고 지운다.
+    // 관리자 이메일은 모두가 읽는 곳이라 담지 않는다.
+    match /replies/{id} {
+      allow get: if true;
+      allow list: if (request.query.offset == null || request.query.offset == 0)
+        && request.query.limit <= 30;
+      allow create, update: if isAdmin()
+        && exists(/databases/$(database)/documents/suggestions/$(id))
+        && request.resource.data.keys().hasOnly(['body', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['body', 'updatedAt'])
+        && request.resource.data.body is string
+        && request.resource.data.body.trim().size() > 0
+        && request.resource.data.body.size() <= 300
+        && !request.resource.data.body.matches('(?s).*\\n{4}.*')
+        && plain(request.resource.data.body)
+        && request.resource.data.updatedAt == request.time;
       allow delete: if isAdmin();
     }
     match /{document=**} {

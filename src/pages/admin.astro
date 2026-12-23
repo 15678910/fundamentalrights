@@ -73,7 +73,7 @@ const tools = [
 
     <section class="panel no-print" aria-labelledby="suggest-h">
       <div class="bar"><h2 id="suggest-h">제안 글</h2><button id="suggest-refresh" type="button" class="btn">새로 고침</button></div>
-      <p class="note">올라온 글은 바로 공개되고, 이름은 「이름 승인」을 눌러야 명예의 전당에 올라갑니다. 어린이(만 14세 미만)의 진짜 이름으로 보이면 승인하지 말고 지워 주세요. 지운 것은 되돌릴 수 없습니다.</p>
+      <p class="note">올라온 글은 바로 공개되고, 이름은 「이름 승인」을 눌러야 명예의 전당에 올라갑니다. 제안을 반영했으면 「반영 소식」 칸에 적어 알릴 수 있습니다. 어린이(만 14세 미만)의 진짜 이름으로 보이면 승인하지 말고 지워 주세요. 지운 것은 되돌릴 수 없습니다.</p>
       <p id="suggest-status" class="status" role="status"></p>
       <ul id="suggest-list"></ul>
     </section>
@@ -118,6 +118,10 @@ const tools = [
   #suggest-list p { margin: 0 0 .4rem; }
   #suggest-list :global(.post-name) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
   .post-text { white-space: pre-wrap; }
+  #suggest-list .post-reply { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .4rem 0 .8rem; }
+  .post-reply label { flex: 1 1 100%; font-weight: 600; }
+  .post-reply textarea { display: block; width: 100%; box-sizing: border-box; margin-top: .2rem; padding: .5rem .7rem; font: inherit; font-weight: 400; color: var(--fg); background: var(--bg); border: 1px solid var(--muted); border-radius: 8px; resize: vertical; }
+  .post-reply .btn[hidden] { display: none; }
   .status:empty { display: none; }
   .note { font-size: .9rem; }
   .self { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; align-items: center; margin: 1rem 0; }

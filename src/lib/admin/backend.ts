@@ -4,7 +4,7 @@ import {
   GoogleAuthProvider, browserPopupRedirectResolver, connectAuthEmulator, deleteUser, inMemoryPersistence,
   initializeAuth, onAuthStateChanged, signInWithPopup, signOut,
 } from "firebase/auth";
-import { collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, limit, orderBy, query, serverTimestamp, setDoc, writeBatch, type Timestamp } from "firebase/firestore/lite";
+import { collection, connectFirestoreEmulator, deleteDoc, doc, documentId, getDoc, getDocs, getFirestore, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch, type Timestamp } from "firebase/firestore/lite";
 import type { Post } from "../suggestions";
 import { firebase } from "../../data/participants";
 import { GOATCOUNTER_API } from "./stats";
@@ -44,13 +44,15 @@ const stamp = () => ({ updatedAt: serverTimestamp(), updatedBy: auth.currentUser
 export const saveProposal = (body: string) => setDoc(doc(db, "adminRoom", "proposal"), { body, ...stamp() });
 export const saveToken = (token: string) => setDoc(doc(db, "adminRoom", "stats"), { token, ...stamp() });
 
-/** 제안 글과 그 글에 맡긴 이름. approved면 명예의 전당에 올라 있다. */
-export interface AdminPost extends Post { name: string; approved: boolean; at: Timestamp | undefined }
+/** 제안 글과 그 글에 맡긴 이름, 반영 소식. approved면 명예의 전당에 올라 있다. reply가 null이면 소식을 못 읽은 것이다. */
+export interface AdminPost extends Post { name: string; approved: boolean; at: Timestamp | undefined; reply: string | null }
 
 /** 새 글부터 100개. 이름과 명예의 전당도 글과 같은 시각을 가지므로 같은 순서로 100개를 읽으면 된다. */
 export async function loadSuggestions(): Promise<AdminPost[]> {
   const latest = (name: string) => getDocs(query(collection(db, name), orderBy("createdAt", "desc"), limit(100)));
   const [posts, pending, honor] = await Promise.all(["suggestions", "suggestionNames", "honor"].map(latest));
+  // 소식을 못 읽어도 글은 보고 지울 수 있어야 한다. 그때는 덮어쓰지 않게 소식 칸을 닫는다(null).
+  const replies = await repliesFor(posts.docs.map((d) => d.id)).catch(() => null);
   const names = new Map(pending.docs.map((d) => [d.id, String(d.get("name") ?? "")]));
   const approved = new Map(honor.docs.map((d) => [d.id, String(d.get("name") ?? "")]));
   return posts.docs.map((d) => ({
@@ -62,6 +64,7 @@ export async function loadSuggestions(): Promise<AdminPost[]> {
     at: d.get("createdAt"),
     name: approved.get(d.id) ?? names.get(d.id) ?? "",
     approved: approved.has(d.id),
+    reply: replies ? replies.get(d.id) ?? "" : null,
   }));
 }
 export const approveName = (p: AdminPost) =>
@@ -73,8 +76,19 @@ function remove(id: string, names: string[]) {
 }
 /** 이름만 지운다(글은 남는다). */
 export const removeName = (id: string) => remove(id, ["suggestionNames", "honor"]);
-/** 글을 지우면 맡긴 이름과 명예의 전당의 이름도 함께 지운다. */
-export const removeSuggestion = (id: string) => remove(id, ["suggestions", "suggestionNames", "honor"]);
+/** 글을 지우면 맡긴 이름, 명예의 전당의 이름, 반영 소식도 함께 지운다. */
+export const removeSuggestion = (id: string) => remove(id, ["suggestions", "suggestionNames", "honor", "replies"]);
+async function repliesFor(ids: string[]) {
+  const found = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 30) {
+    const part = await getDocs(query(collection(db, "replies"), where(documentId(), "in", ids.slice(i, i + 30)), limit(30)));
+    part.docs.forEach((d) => found.set(d.id, String(d.get("body") ?? "")));
+  }
+  return found;
+}
+/** 반영 소식: 새로 달거나 고쳐 쓴다. */
+export const saveReply = (id: string, body: string) => setDoc(doc(db, "replies", id), { body, updatedAt: serverTimestamp() });
+export const removeReply = (id: string) => deleteDoc(doc(db, "replies", id));
 
 export class StatsError extends Error {
   constructor(readonly status: number) { super(`GoatCounter ${status}`); }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { limits, topics } from "../src/data/suggestions";
-import { hall, honorQuery, listQuery, problem, toHonor, toPosts } from "../src/lib/suggestions";
+import { hall, honorQuery, listQuery, postQuery, problem, repliesQuery, replyProblem, sharedId, shareText, toHonor, toPosts, toReplies } from "../src/lib/suggestions";
 
 const ok = { topic: "quiz", body: "퀴즈 해설을 더 쉽게 써 주세요.", name: "곰" };
 
@@ -79,6 +79,38 @@ describe("명예의 전당", () => {
   });
 });
 
+describe("반영 소식", () => {
+  const row = (id: string, body: string) => ({ document: { name: `p/documents/replies/${id}`, fields: { body: { stringValue: body }, updatedAt: { timestampValue: "2026-12-24T00:00:00Z" } } } });
+
+  it("저장소 응답에서 글 번호·소식·시각을 뽑는다", () => {
+    expect(toReplies([row("a", "글씨를 키웠습니다."), { readTime: "x" }])).toEqual([{ id: "a", body: "글씨를 키웠습니다.", updatedAt: "2026-12-24T00:00:00Z" }]);
+    expect(toReplies({ error: 1 })).toEqual([]);
+  });
+  it("화면에 보이는 글의 소식만 읽는다", () => {
+    const q = repliesQuery(["p/documents/replies/a", "p/documents/replies/b"]).structuredQuery;
+    expect(q.from).toEqual([{ collectionId: "replies" }]);
+    expect(q.limit).toBe(limits.page);
+    expect(q.where).toEqual({ fieldFilter: { field: { fieldPath: "__name__" }, op: "IN", value: { arrayValue: { values: [{ referenceValue: "p/documents/replies/a" }, { referenceValue: "p/documents/replies/b" }] } } } });
+  });
+  it("올릴 소식 검사: 빈 글, 긴 글, 글자 방향 문자는 알려 주고 막는다", () => {
+    expect(replyProblem("글씨를 키웠습니다.")).toBeNull();
+    for (const bad of ["", "가".repeat(limits.replyMax + 1), "고쳤어요 \u202E"]) expect(replyProblem(bad)).toEqual(expect.any(String));
+  });
+  it("나눠 받은 글 하나만 읽는다", () => {
+    const q = postQuery("p/documents/suggestions/a").structuredQuery;
+    expect(q.limit).toBe(1);
+    expect(q.where).toEqual({ fieldFilter: { field: { fieldPath: "__name__" }, op: "EQUAL", value: { referenceValue: "p/documents/suggestions/a" } } });
+  });
+  it("주소에서 글 번호를 읽는다. 화면이 만든 모양이 아니면 버린다", () => {
+    expect(sharedId("?post=0123456789abcdef0123")).toBe("0123456789abcdef0123");
+    expect(sharedId("?emulator&post=0123456789abcdef0123")).toBe("0123456789abcdef0123");
+    for (const bad of ["", "?post=", "?post=abc", "?post=../honor/x", "?post=0123456789ABCDEF0123", "?post=0123456789abcdef01234"]) expect(sharedId(bad)).toBeNull();
+  });
+  it("나눌 글에 반영한 내용을 담는다", () => {
+    expect(shareText("글씨를 키웠습니다.")).toBe("✅ 제안을 반영했어요: 글씨를 키웠습니다.");
+  });
+});
+
 describe("화면의 기준과 저장 규칙이 같다", () => {
   const rules = readFileSync("firebase/firestore.rules", "utf8");
   it("분류 목록", () => {
@@ -91,5 +123,6 @@ describe("화면의 기준과 저장 규칙이 같다", () => {
     expect(rules).toContain(`data.nickname == ''`);
     expect(rules).toContain(`request.query.limit <= ${limits.honor}`);
     expect(rules).toContain(`request.query.limit <= ${limits.page}`);
+    expect(rules).toContain(`data.body.size() <= ${limits.replyMax}`);
   });
 });
