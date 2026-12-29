@@ -1,12 +1,16 @@
 ---
 // 기본권 페이지에서 그 권리와 닿아 있는 사상가를 보여 주는 구역. 내용은 src/data/thinkers/에 있다.
-import { linksOfArticle, thinkerOf, thinkerRegions, relationOf, thoughtQuestions } from "../data/thinkers";
+import { linksOfArticle, thinkerOf, thinkerRegions, relationOf, originalOf, nameMarker, thoughtQuestions } from "../data/thinkers";
 interface Props { article: number }
 const { article } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const items = linksOfArticle(article).map((l) => {
-  const t = thinkerOf(l.thinker);
-  return { l, t, region: thinkerRegions.find((r) => r.key === t.region)!.name, rel: relationOf(l.relation).name };
+const links = linksOfArticle(article);
+const mark = nameMarker(links.map((l) => l.thinker));
+const items = links.map((x) => {
+  const t = thinkerOf(x.thinker);
+  // 화면에 보이는 차례대로 넘겨야 처음 나온 곳에 원어가 붙는다
+  const l = { ...x, idea: mark(x.idea), gap: mark(x.gap), why: mark(x.why), work: mark(x.work), place: mark(x.place) };
+  return { l, t, orig: originalOf(t), region: thinkerRegions.find((r) => r.key === t.region)!.name, rel: relationOf(l.relation).name };
 });
 ---
 {items.length > 0 && (
@@ -14,10 +18,10 @@ const items = linksOfArticle(article).map((l) => {
     <h2 id={`tfr-${article}`}>🧠 이 권리를 생각한 사람들</h2>
     <p class="tfr-lead">옛사람들은 ‘기본권’이라는 말을 쓰지 않았어요. 오늘의 권리와 <b>닮은 점과 다른 점</b>을 함께 봐요. <a href={`${base}thinkers#marks`}>표시의 뜻</a></p>
     <ul class="tfr-list">
-      {items.map(({ l, t, region, rel }) => (
+      {items.map(({ l, t, orig, region, rel }) => (
         <li>
           <p class="tfr-top"><span>{region}</span><span class="rel" data-rel={l.relation}>{rel}</span></p>
-          <h3><a href={`${base}thinkers#${t.id}`}>{t.name}</a>{" "}<small>{t.years}</small></h3>
+          <h3><a href={`${base}thinkers#${t.id}`}>{t.name}</a>{orig && <span class="orig">{orig}</span>}{" "}<small>{t.years}</small></h3>
           <p>{l.idea}</p>
           <details>
             <summary>다른 점과 원전 보기</summary>
@@ -46,6 +50,7 @@ const items = linksOfArticle(article).map((l) => {
   .rel[data-rel="direct"] { background: var(--accent); color: var(--bg); }
   .rel[data-rel="compare"] { border-style: dashed; border-color: var(--muted); color: var(--muted); }
   h3 { margin: 0 0 .3rem; font-size: 1.2rem; line-height: 1.4; }
+  .orig { font-weight: 400; }
   h3 small { font-weight: 400; font-size: 1rem; color: var(--muted); }
   summary { display: flex; align-items: center; min-height: 48px; color: var(--accent); font-weight: 700; cursor: pointer; }
   summary::after { content: "＋"; margin-left: .4rem; }

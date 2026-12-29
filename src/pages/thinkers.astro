@@ -2,9 +2,18 @@
 // 기본권을 생각한 사람들: 동서양 사상가와 기본권을 양쪽에서 오가게 잇는다. 내용은 src/data/thinkers/에 있다.
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { thinkers, thoughtLinks, thinkerRegions, relations, relationOf, linksOfThinker, linksOfArticle, thinkerOf } from "../data/thinkers";
+import { thinkers, thoughtLinks, thinkerRegions, relations, relationOf, linksOfThinker, linksOfArticle, thinkerOf, originalOf, nameMarker } from "../data/thinkers";
 const base = import.meta.env.BASE_URL;
 const rights = (await getCollection("rights")).sort((a, b) => a.data.article - b.data.article);
+const mark = nameMarker();
+// 화면에 보이는 차례대로 넘겨야 처음 나온 곳에 원어가 붙는다
+const regions = thinkerRegions.map((r) => ({
+  ...r,
+  people: thinkers.filter((t) => t.region === r.key).map((t) => ({
+    ...t, orig: originalOf(t), who: mark(t.who), limit: mark(t.limit),
+    links: linksOfThinker(t.id).map((l) => ({ ...l, idea: mark(l.idea), work: mark(l.work), place: mark(l.place) })),
+  })),
+}));
 const rightOf = (article: number) => {
   const r = rights.find((x) => x.data.article === article);
   if (!r) throw new Error(`제${article}조 페이지가 없습니다`);
@@ -29,19 +38,19 @@ const rightOf = (article: number) => {
       </dl>
     </section>
 
-    {thinkerRegions.map((r) => (
+    {regions.map((r) => (
       <section aria-labelledby={r.key}>
         <h2 id={r.key}>{r.full}</h2>
         <ol class="people">
-          {thinkers.filter((t) => t.region === r.key).map((t) => (
+          {r.people.map((t) => (
             <li id={t.id}>
               <p class="when">{t.years}</p>
-              <h3>{t.name} <small>{t.original}</small></h3>
+              <h3>{t.name}{t.region === "korea" ? <> <small>{t.original}</small></> : t.orig && <span class="orig">{t.orig}</span>}</h3>
               <p>{t.who}</p>
               <p class="limit"><b>함께 생각할 점</b> {t.limit}</p>
               <h4>이어지는 기본권</h4>
               <ul class="links">
-                {linksOfThinker(t.id).map((l) => {
+                {t.links.map((l) => {
                   const x = rightOf(l.article);
                   return (
                     <li>
@@ -64,7 +73,7 @@ const rightOf = (article: number) => {
       <ul class="index">
         {rights.map((r) => {
           const x = rightOf(r.data.article);
-          return <li><a href={x.href}>{x.label}</a><span>{linksOfArticle(r.data.article).map((l) => thinkerOf(l.thinker).name).join(", ")}</span></li>;
+          return <li><a href={x.href}>{x.label}</a><span>{linksOfArticle(r.data.article).map((l) => { const t = thinkerOf(l.thinker); return t.name + originalOf(t); }).join(", ")}</span></li>;
         })}
       </ul>
     </section>
@@ -93,6 +102,7 @@ const rightOf = (article: number) => {
   .people p { margin: 0 0 .6rem; }
   .when { color: var(--accent); font-weight: 800; }
   h3 { margin: 0 0 .4rem; font-size: 1.35rem; line-height: 1.4; }
+  .orig { font-weight: 400; }
   h3 small { font-weight: 400; font-size: 1rem; color: var(--muted); }
   h4 { margin: 1.1rem 0 .5rem; font-size: 1.05rem; }
   .limit { padding: .8rem 1rem; border-left: 4px solid var(--accent); background: var(--bg); }

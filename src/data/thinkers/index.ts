@@ -4,6 +4,7 @@ import { eastThinkers, eastLinks } from "./east";
 import { westThinkers, westLinks } from "./west";
 import type { Relation } from "./types";
 export { thoughtQuestions } from "./questions";
+export { nameMarker, foreignNames } from "./names";
 export type { Thinker, ThoughtLink, Relation } from "./types";
 
 export const thinkerRegions = [
@@ -34,4 +35,7 @@ export const thinkerOf = (id: string) => {
   if (!t) throw new Error(`사상가 ${id}가 없습니다`);
   return t;
 };
+/** 외국인은 이름 뒤 괄호에 넣을 원어 이름, 한국인이거나 이름 안에 이미 원어가 있으면 빈 값 */
+export const originalOf = (t: { region: string; name: string; original: string }) =>
+  t.region === "korea" || t.name.includes("(") ? "" : `(${t.original})`;
 export const relationOf = (key: Relation) => relations.find((r) => r.key === key)!;

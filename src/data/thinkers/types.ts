@@ -5,7 +5,7 @@ export interface Thinker {
   /** 주소에 쓰는 이름표(/thinkers#mengzi) */
   id: string;
   name: string;
-  /** 한자나 로마자 이름 */
+  /** 원어 이름. 그리스·인도·아랍 이름은 로마자로 옮겨 적는다. 외국인은 화면에서 이름 뒤 괄호에 넣는다 */
   original: string;
   region: "korea" | "east" | "west";
   /** 순서를 매길 때 쓰는 해. 기원전은 음수 */

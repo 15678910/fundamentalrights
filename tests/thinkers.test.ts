@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { thinkers, thoughtLinks, thinkerRegions, relations, thoughtQuestions, linksOfArticle, thinkerOf } from "../src/data/thinkers";
+import { thinkers, thoughtLinks, thinkerRegions, relations, thoughtQuestions, linksOfArticle, thinkerOf, originalOf, nameMarker, foreignNames } from "../src/data/thinkers";
 
 const articles = Array.from({ length: 30 }, (_, i) => i + 10);
 
@@ -50,5 +50,26 @@ describe("기본권을 생각한 사람들", () => {
       expect(thoughtQuestions[a]).toBeTruthy();
       if (a !== 30) { expect(west).toContain(true); expect(west).toContain(false); }
     }
+  });
+
+  it("외국인에게만 원어 이름이 괄호로 붙는다", () => {
+    for (const t of thinkers) {
+      const shown = t.name + originalOf(t);
+      if (t.region === "korea") expect(shown).toBe(t.name);
+      else {
+        expect(shown).toContain(t.original);
+        expect(shown.match(/\(/g)?.length).toBe(1);
+      }
+    }
+  });
+
+  it("설명 글의 외국인 이름은 처음 나올 때 한 번만 원어가 붙는다", () => {
+    const texts = [...thinkers.flatMap((t) => [t.who, t.limit]), ...thoughtLinks.flatMap((l) => [l.idea, l.gap, l.why, l.work, l.place])];
+    const mark = nameMarker();
+    const all = texts.map(mark).join("\n");
+    for (const [name, original] of foreignNames) {
+      expect(all.split(`${name}(${original})`).length, name).toBe(2);
+    }
+    expect(nameMarker(["ambedkar"])("암베드카르가")).toBe("암베드카르가");
   });
 });

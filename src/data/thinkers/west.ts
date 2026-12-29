@@ -3,7 +3,7 @@ import type { Thinker, ThoughtLink } from "./types";
 
 export const westThinkers: Thinker[] = [
   {
-    id: "aristotle", name: "아리스토텔레스", original: "Aristotle", region: "west", sort: -384,
+    id: "aristotle", name: "아리스토텔레스", original: "Aristoteles", region: "west", sort: -384,
     years: "기원전 384~322년",
     who: "고대 그리스의 철학자예요. 『정치학』에서 시민이 누구인지, 나라를 어떻게 꾸리는지 살폈어요.",
     limit: "태어날 때부터 노예인 사람이 있다고 했고, 여성은 남성의 감독이 필요하다고 했습니다.",
@@ -149,7 +149,7 @@ export const westThinkers: Thinker[] = [
     ],
   },
   {
-    id: "warrenbrandeis", name: "워런과 브랜다이스", original: "Samuel D. Warren · Louis D. Brandeis", region: "west", sort: 1856,
+    id: "warrenbrandeis", name: "워런과 브랜다이스", original: "Samuel D. Warren, Louis D. Brandeis", region: "west", sort: 1856,
     years: "워런 1852~1910, 브랜다이스 1856~1941",
     who: "미국의 변호사들이에요. 1890년에 「프라이버시권」이라는 글을 함께 썼어요. 브랜다이스는 뒷날 대법관이 되었어요.",
     limit: "잘사는 백인 남성의 체면을 지키는 데 치우쳤다는 비판이 있습니다. ‘사생활’이라는 이름이 집안의 폭력을 가릴 수 있다는 지적도 있습니다.",

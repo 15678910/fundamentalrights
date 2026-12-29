@@ -13,7 +13,7 @@ export const eastThinkers: Thinker[] = [
     ],
   },
   {
-    id: "buddha", name: "붓다", original: "Siddhattha Gotama", region: "east", sort: -480,
+    id: "buddha", name: "붓다", original: "Buddha, Siddhattha Gotama", region: "east", sort: -480,
     years: "기원전 5세기 무렵",
     who: "불교를 연 인도의 수행자예요. 괴로움에서 벗어나는 길을 가르쳤어요.",
     limit: "여성의 출가를 받아들이면서 비구니를 비구 아래에 두는 여덟 규칙을 정했다고 전해집니다. 이 규칙을 모두 붓다가 정했는지는 의견이 갈립니다.",
@@ -64,7 +64,7 @@ export const eastThinkers: Thinker[] = [
     ],
   },
   {
-    id: "hanfeizi", name: "한비자", original: "韓非", region: "east", sort: -280,
+    id: "hanfeizi", name: "한비자", original: "韓非子", region: "east", sort: -280,
     years: "기원전 280년 무렵~233년",
     who: "중국 전국 시대의 법가 사상가예요. 법과 상벌로 나라를 다스려야 한다고 했어요.",
     limit: "법을 임금의 힘을 키우는 도구로 보았고 무거운 형벌을 주장했습니다. 권력을 법으로 묶어 국민을 지키는 오늘의 법치와는 목적이 다릅니다.",
@@ -75,7 +75,7 @@ export const eastThinkers: Thinker[] = [
     ],
   },
   {
-    id: "liji", name: "『예기』의 유학자들", original: "禮記", region: "east", sort: -50,
+    id: "liji", name: "『예기(禮記)』의 유학자들", original: "禮記", region: "east", sort: -50,
     years: "기원전 1세기 무렵 엮음",
     who: "여러 시대의 예에 관한 글을 모은 책이에요. 한나라 학자 대성이 엮었다고 전해져요.",
     limit: "예는 서민에게까지 내려가지 않고 형벌은 대부에게까지 올라가지 않는다는 구절이 있어, 신분에 따라 규칙이 달랐습니다. 남녀의 자리도 나누었습니다.",
@@ -115,7 +115,7 @@ export const eastThinkers: Thinker[] = [
     ],
   },
   {
-    id: "gandhi", name: "마하트마 간디", original: "Mohandas K. Gandhi", region: "east", sort: 1869,
+    id: "gandhi", name: "마하트마 간디", original: "Mahatma Gandhi", region: "east", sort: 1869,
     years: "1869~1948",
     who: "폭력을 쓰지 않는 저항으로 인도의 독립운동을 이끈 사상가이자 정치가예요.",
     limit: "암베드카르는 간디가 신분 질서를 충분히 비판하지 않았다고 보았습니다. 남아프리카에서 지내던 때 흑인이 겪은 억압을 외면했다는 비판도 받습니다.",
@@ -136,7 +136,7 @@ export const eastThinkers: Thinker[] = [
     ],
   },
   {
-    id: "zhangpengchun", name: "장펑춘", original: "張彭春 · P. C. Chang", region: "east", sort: 1892,
+    id: "zhangpengchun", name: "장펑춘", original: "張彭春, P. C. Chang", region: "east", sort: 1892,
     years: "1892~1957",
     who: "중국의 교육자이자 외교관이에요. 유엔 인권위원회 부위원장으로 세계인권선언의 초안을 함께 만들었어요.",
     limit: "그의 생각이 마지막 선언에 얼마나 남았는지는 의견이 갈립니다. 서양 교육을 받은 사람이라 동양을 대표한다고 보기 어렵다는 지적도 있습니다.",
