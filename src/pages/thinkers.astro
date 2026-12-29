@@ -1,0 +1,110 @@
+---
+// 기본권을 생각한 사람들: 동서양 사상가와 기본권을 양쪽에서 오가게 잇는다. 내용은 src/data/thinkers/에 있다.
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { thinkers, thoughtLinks, thinkerRegions, relations, relationOf, linksOfThinker, linksOfArticle, thinkerOf } from "../data/thinkers";
+const base = import.meta.env.BASE_URL;
+const rights = (await getCollection("rights")).sort((a, b) => a.data.article - b.data.article);
+const rightOf = (article: number) => {
+  const r = rights.find((x) => x.data.article === article);
+  if (!r) throw new Error(`제${article}조 페이지가 없습니다`);
+  return { href: `${base}rights/${r.id}#thinkers`, label: `제${article}조 ${r.data.title}` };
+};
+---
+<BaseLayout title="기본권을 생각한 사람들 | 우리 헌법 기본권" description="한국과 동서양 사상가 42명의 생각을 헌법 기본권과 이어 봐요. 직접 영향, 뒷날의 해석, 나란히 비교를 구분하고 원전과 한계도 함께 적었어요.">
+  <div class="tk">
+    <h1>기본권을 생각한 사람들</h1>
+    <p class="lead">권리에 대한 생각은 한 나라, 한 사람에게서 나온 것이 아니에요. 한국과 동서양 사상가 {thinkers.length}명의 생각을 헌법 기본권과 이어 봤어요.</p>
+    <p class="note">옛사람들은 ‘기본권’이라는 말을 쓰지 않았어요. 훌륭한 생각을 남긴 사람에게도 신분, 여성, 다른 민족을 낮추어 본 <b>한계</b>가 있었어요. 닮은 점과 다른 점을 함께 살펴봐요.</p>
+
+    <nav class="jump" aria-label="찾아가기">
+      {thinkerRegions.map((r) => <a href={`#${r.key}`}>{r.name}</a>)}
+      <a href="#by-right">기본권으로 찾기</a>
+    </nav>
+
+    <section aria-labelledby="marks">
+      <h2 id="marks">세 가지 표시</h2>
+      <dl class="marks">
+        {relations.map((x) => <div><dt><span class="rel" data-rel={x.key}>{x.name}</span> <small>{thoughtLinks.filter((l) => l.relation === x.key).length}개</small></dt><dd>{x.desc}</dd></div>)}
+      </dl>
+    </section>
+
+    {thinkerRegions.map((r) => (
+      <section aria-labelledby={r.key}>
+        <h2 id={r.key}>{r.full}</h2>
+        <ol class="people">
+          {thinkers.filter((t) => t.region === r.key).map((t) => (
+            <li id={t.id}>
+              <p class="when">{t.years}</p>
+              <h3>{t.name} <small>{t.original}</small></h3>
+              <p>{t.who}</p>
+              <p class="limit"><b>함께 생각할 점</b> {t.limit}</p>
+              <h4>이어지는 기본권</h4>
+              <ul class="links">
+                {linksOfThinker(t.id).map((l) => {
+                  const x = rightOf(l.article);
+                  return (
+                    <li>
+                      <p class="top"><a href={x.href}>{x.label}</a><span class="rel" data-rel={l.relation}>{relationOf(l.relation).name}</span></p>
+                      <p>{l.idea}</p>
+                      <p class="src">{l.work} {l.place}</p>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p class="src">인물 자료: {t.sources.map((s, i) => <>{i > 0 && " · "}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    <section aria-labelledby="by-right">
+      <h2 id="by-right">기본권으로 찾기</h2>
+      <ul class="index">
+        {rights.map((r) => {
+          const x = rightOf(r.data.article);
+          return <li><a href={x.href}>{x.label}</a><span>{linksOfArticle(r.data.article).map((l) => thinkerOf(l.thinker).name).join(", ")}</span></li>;
+        })}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .tk { word-break: keep-all; overflow-wrap: break-word; }
+  .lead { font-size: 1.1rem; }
+  .note { color: var(--muted); }
+  .jump { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.4rem 0 0; }
+  .jump a {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.4rem; border-radius: 999px;
+    border: 2px solid var(--accent); color: var(--accent); font-weight: 700; text-decoration: none;
+  }
+  h2 { margin: 3.2rem 0 1rem; font-size: 1.6rem; scroll-margin-top: 1rem; line-height: 1.4; }
+  .marks { margin: 0; display: grid; gap: .8rem; }
+  .marks dd { margin: .3rem 0 0; }
+  .marks small { color: var(--muted); font-size: 1rem; }
+  .rel { display: inline-block; padding: 0 .7rem; border-radius: 999px; border: 2px solid var(--accent); color: var(--accent); background: var(--bg); font-weight: 700; white-space: nowrap; }
+  .rel[data-rel="direct"] { background: var(--accent); color: var(--bg); }
+  .rel[data-rel="compare"] { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+  .people { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2rem; }
+  .people > li { padding: 1.2rem 1.3rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); scroll-margin-top: 1rem; }
+  .people > li:target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .people p { margin: 0 0 .6rem; }
+  .when { color: var(--accent); font-weight: 800; }
+  h3 { margin: 0 0 .4rem; font-size: 1.35rem; line-height: 1.4; }
+  h3 small { font-weight: 400; font-size: 1rem; color: var(--muted); }
+  h4 { margin: 1.1rem 0 .5rem; font-size: 1.05rem; }
+  .limit { padding: .8rem 1rem; border-left: 4px solid var(--accent); background: var(--bg); }
+  .limit b { display: block; }
+  .links { list-style: none; margin: 0 0 .8rem; padding: 0; }
+  .links li { padding: .7rem 0; border-top: 1px solid var(--border); }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; }
+  .top a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+  .src { color: var(--muted); overflow-wrap: anywhere; }
+  .index { list-style: none; margin: 0; padding: 0; }
+  .index li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; padding: .3rem 0; border-top: 1px solid var(--border); }
+  .index a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+  .index span { color: var(--muted); }
+  .tk a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>

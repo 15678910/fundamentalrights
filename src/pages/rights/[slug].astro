@@ -8,6 +8,7 @@ import Quiz from "../../components/Quiz.astro";
 import ThinkFirst from "../../components/ThinkFirst.astro";
 import StudyTools from "../../components/StudyTools.astro";
 import InfoCards from "../../components/InfoCards.astro";
+import ThinkersForRight from "../../components/ThinkersForRight.astro";
 import { getCategory } from "../../lib/categories";
 import Sidebar from "../../components/Sidebar.astro";
 import Illustration from "../../components/Illustration.astro";
@@ -58,6 +59,8 @@ if (entry.data.questions.length > 0) infoItems.push({ key: "questions", img: "in
   <OriginalText text={entry.data.original} article={entry.data.article} />
 
   <InfoCards uid={String(entry.data.article)} items={infoItems} />
+
+  <ThinkersForRight article={entry.data.article} />
 
   {entry.data.quiz.length > 0 && <Quiz questions={entry.data.quiz} article={entry.data.article} />}
 

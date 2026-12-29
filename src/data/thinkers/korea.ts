@@ -1,0 +1,357 @@
+// 한국 사상가와 기본권의 연결. 원전의 위치와 관계 표시는 출처에서 확인한 것만 적었다(2026-12-29 확인).
+import type { Thinker, ThoughtLink } from "./types";
+
+export const koreaThinkers: Thinker[] = [
+  {
+    id: "jeongdojeon", name: "정도전", original: "鄭道傳", region: "korea", sort: 1342,
+    years: "1342~1398",
+    who: "조선을 세우는 데 앞장선 정치가이자 학자예요. 『조선경국전』으로 새 나라의 제도를 설계했어요.",
+    limit: "선비를 다스리는 층으로 두고 농민, 장인, 상인과 나누는 질서를 당연하게 보았습니다. 불교를 강하게 배척하기도 했습니다.",
+    sources: [
+      { label: "한국민족문화대백과사전 — 정도전", url: "https://encykorea.aks.ac.kr/Article/E0050093" },
+    ],
+  },
+  {
+    id: "jogwangjo", name: "조광조", original: "趙光祖", region: "korea", sort: 1482,
+    years: "1482~1519",
+    who: "조선 중종 때의 개혁 정치가예요. 말길을 넓혀야 나라가 산다고 주장하다가 기묘사화로 목숨을 잃었어요.",
+    limit: "도교와 불교를 이단으로 보아 배척했습니다. 개혁을 너무 급하게 밀어붙였다는 평가도 있는데, 뒷날 이이도 학문이 무르익기 전에 정치에 나섰다고 아쉬워했습니다.",
+    sources: [
+      { label: "한국민족문화대백과사전 — 조광조", url: "https://encykorea.aks.ac.kr/Article/E0051606" },
+      { label: "한국민족문화대백과사전 — 정암문집", url: "https://encykorea.aks.ac.kr/Article/E0050535" },
+    ],
+  },
+  {
+    id: "heogyun", name: "허균", original: "許筠", region: "korea", sort: 1569,
+    years: "1569~1618",
+    who: "조선 중기의 문신이자 작가예요. 신분 때문에 버려지는 인재를 안타까워하는 글을 남겼어요.",
+    limit: "과거 시험관을 맡아 조카와 사위를 합격시켰다는 탄핵을 받아 유배되었습니다. 인재를 고르게 쓰자는 자신의 글과 어긋나는 일로 비판받습니다.",
+    sources: [
+      { label: "한국민족문화대백과사전 — 허균", url: "https://encykorea.aks.ac.kr/Article/E0063030" },
+    ],
+  },
+  {
+    id: "imyunjidang", name: "임윤지당", original: "任允摯堂", region: "korea", sort: 1721,
+    years: "1721~1793",
+    who: "조선 후기의 여성 성리학자예요. 여성도 배우고 닦으면 성인이 될 수 있다고 썼어요.",
+    limit: "남녀의 본성은 같다고 하면서도 남녀가 할 일은 다르다는 유교 질서는 그대로 받아들였습니다. 그래서 여성의 권리를 주장한 사람으로 볼 수 있는지 의견이 갈립니다.",
+    sources: [
+      { label: "한국민족문화대백과사전 — 임윤지당", url: "https://encykorea.aks.ac.kr/Article/E0076529" },
+      { label: "슬로바키아 과학원 학술지 — Kang, 임윤지당 논문(영어)", url: "https://www.sav.sk/journals/uploads/120813464_Kang.pdf" },
+      { label: "케임브리지대 출판부 — Sungmoon Kim, Im Yunjidang 발췌(영어)", url: "https://assets.cambridge.org/97810090/10665/excerpt/9781009010665_excerpt.pdf" },
+    ],
+  },
+  {
+    id: "hongdaeyong", name: "홍대용", original: "洪大容", region: "korea", sort: 1731,
+    years: "1731~1783",
+    who: "조선 후기의 실학자이자 과학 사상가예요. 땅이 돈다는 생각을 펴고, 마을마다 학교를 두자고 했어요.",
+    limit: "나라가 사람을 재능별로 나누어 일을 맡기고, 놀고먹는 사람은 벌로 다스리자고 했습니다. 마을 학교를 말한 글에 여자아이 이야기는 나오지 않습니다.",
+    sources: [
+      { label: "한국민족문화대백과사전 — 홍대용", url: "https://encykorea.aks.ac.kr/Article/E0064019" },
+      { label: "위키문헌 — 담헌서 임하경륜(한문 원문)", url: "https://ko.wikisource.org/wiki/%EB%8B%B4%ED%97%8C%EC%84%9C/%EB%82%B4%EC%A7%91_4%EA%B6%8C/%EB%B3%B4%EC%9C%A0/%EC%9E%84%ED%95%98%EA%B2%BD%EB%A5%9C" },
+    ],
+  },
+  {
+    id: "jeongyakyong", name: "정약용", original: "丁若鏞", region: "korea", sort: 1762,
+    years: "1762~1836",
+    who: "호는 다산이에요. 『목민심서』와 『흠흠신서』에서 백성을 위한 정치와 조심스러운 재판을 말했어요.",
+    limit: "『목민심서』에서는 위아래 등급을 분명히 나누어야 한다고도 했습니다. 백성이 통치자를 세웠다는 자신의 글과 어긋나 보인다는 지적을 받습니다. 백성의 봉기에는 반대했다는 연구도 있습니다.",
+    sources: [
+      { label: "국학연구 26호(2015) — 김문용, 정약용의 변등론과 유교 사회윤리의 확장 가능성 초록", url: "https://scholar.korea.ac.kr/handle/2021.sw.korea/132817" },
+      { label: "Korea Journal 55-4(2015) — Yi Jong-woo (영어)", url: "https://accesson.kr/kj/assets/pdf/8387/journal-55-4-36.pdf" },
+      { label: "우리역사넷 — 버거운 백성의 의무(생몰년)", url: "https://contents.history.go.kr/front/ht/view.do?levelId=ht_005_0030_0010" },
+    ],
+  },
+  {
+    id: "choesihyeong", name: "최시형", original: "崔時亨", region: "korea", sort: 1827,
+    years: "1827~1898",
+    who: "호는 해월이에요. 동학의 2대 교주로, 사람을 하늘처럼 섬기고 만물까지 공경하라고 가르쳤어요.",
+    limit: "여성의 성품이 치우쳤다고 말한 대목은 차별이라는 비판을 받습니다. 가르침과 달리 동학농민혁명 뒤 여성들의 현실은 몹시 괴로웠다는 연구도 있습니다.",
+    sources: [
+      { label: "정정숙, 동학 해월사상에 담긴 에코페미니즘 연구", url: "https://www.kbedu.or.kr/bbs/data/kbedu_or_kr/ins_bbs2/2006042636575695.pdf" },
+      { label: "동학학보 44호(2017) — 조극훈 초록", url: "https://www.earticle.net/Article/A309930" },
+      { label: "한국민족문화대백과사전 — 최시형", url: "https://encykorea.aks.ac.kr/Article/E0057440" },
+    ],
+  },
+  {
+    id: "yugiljun", name: "유길준", original: "兪吉濬", region: "korea", sort: 1856,
+    years: "1856~1914",
+    who: "개화기의 정치가이자 사상가예요. 『서유견문』으로 서양의 권리와 정치 제도를 우리말로 소개했어요.",
+    limit: "백성은 먼저 배워야 정치에 참여할 수 있다고 보았습니다. 일본의 힘을 업은 갑오개혁 내각에서 단발령을 강행해 큰 반발을 샀습니다.",
+    sources: [
+      { label: "한국민족문화대백과사전 — 유길준", url: "https://encykorea.aks.ac.kr/Article/E0041318" },
+      { label: "Korea Journal 43-4 — Ahn Wae-soon (영어)", url: "https://accesson.kr/kj/assets/pdf/8025/journal-43-4-164.pdf" },
+    ],
+  },
+  {
+    id: "josoang", name: "조소앙", original: "趙素昻", region: "korea", sort: 1887,
+    years: "1887~1958",
+    who: "독립운동가이자 사상가예요. 정치, 경제, 교육을 고르게 하자는 삼균주의를 세우고 「대한민국 건국강령」을 썼어요.",
+    limit: "땅을 나라의 것으로 하자는 생각은 현실과 멀다는 비판을 받았습니다. 정치, 경제, 교육의 균등이 서로 부딪칠 수 있다는 지적도 있습니다.",
+    sources: [
+      { label: "한국민족문화대백과사전 — 조소앙", url: "https://encykorea.aks.ac.kr/Article/E0052303" },
+      { label: "서울대 석사학위논문(core.ac.uk) — 유경민(2021)", url: "https://core.ac.uk/download/522189231.pdf" },
+      { label: "한국민족문화대백과사전 — 삼균주의", url: "https://encykorea.aks.ac.kr/Article/E0026495" },
+    ],
+  },
+];
+
+export const koreaLinks: ThoughtLink[] = [
+  {
+    thinker: "jeongdojeon", article: 38, relation: "compare",
+    work: "『조선경국전』", place: "부전(賦典) ‘부세’",
+    idea: "백성이 세금을 내어 다스리는 이를 먹여 살리니, 임금은 그만큼 백성에게 갚아야 한다고 했어요.",
+    gap: "백성은 세금을 정하는 데 참여하는 주체가 아니었습니다. 지금은 국민이 뽑은 국회가 법률로 세금을 정합니다.",
+    why: "납세의 의무 조항으로 이어졌다는 자료를 찾지 못했습니다. ‘세금을 걷는 쪽에도 갚을 책임이 있다’는 점을 견줍니다.",
+    sources: [
+      { label: "바드대학교 디지털 커먼스(core.ac.uk) — Jihyeong Park, The Incomplete Social Contract: …Jeong Dojeon and Heo Gyun (영어)", url: "https://core.ac.uk/download/346431992.pdf" },
+      { label: "한국민족문화대백과사전 — 조선경국전", url: "https://encykorea.aks.ac.kr/Article/E0051911" },
+    ],
+  },
+  {
+    thinker: "jogwangjo", article: 21, relation: "compare",
+    work: "『정암집』 권2", place: "사간원에서 양사의 파직을 청하는 계사",
+    idea: "말길(언로)이 열리느냐 막히느냐에 나라의 흥망이 달렸다고 했어요. 벼슬아치부터 마을과 시장의 백성까지 말할 수 있어야 한다고 했어요.",
+    gap: "임금이 잘 다스리려고 열어 주는 통로였습니다. 백성이 나라에 맞서 주장할 수 있는 권리가 아니어서, 막혀도 되찾을 길이 없었습니다.",
+    why: "언론의 자유 조항으로 이어졌다는 자료를 찾지 못해 비교로 두었습니다.",
+    sources: [
+      { label: "서울신문(2018. 4. 6.) — 고전의 향연: 조광조의 언로론", url: "https://m.seoul.co.kr/news/2018/04/06/20180406023002" },
+      { label: "한국민족문화대백과사전 — 정암문집", url: "https://encykorea.aks.ac.kr/Article/E0050535" },
+    ],
+  },
+  {
+    thinker: "heogyun", article: 25, relation: "compare",
+    work: "『성소부부고』 권11", place: "「유재론」",
+    idea: "하늘은 귀한 집이라고 재주를 더 주지 않는데, 나라가 집안과 어머니의 처지를 따져 인재를 버린다고 꼬집었어요.",
+    gap: "모든 사람이 공직에 나아갈 권리를 말한 글이 아니라, 임금에게 인재가 필요하다는 글입니다. 신분 제도 자체를 없애자고 하지도 않았습니다.",
+    why: "공무담임권으로 이어졌다는 자료가 없습니다. 인간 평등 사상으로 넓혀 읽는 것은 무리라는 연구도 있습니다.",
+    sources: [
+      { label: "바드대학교 디지털 커먼스(core.ac.uk) — Park, The Incomplete Social Contract, 각주에 『성소부부고』 권11 (영어)", url: "https://core.ac.uk/download/346431992.pdf" },
+      { label: "프레시안 — 허균 〈유재론〉 인용 기사", url: "https://www.pressian.com/pages/articles/2021042016454895017" },
+      { label: "학술교육원 e-article — 이지영, 허균의 〈유재론〉 재검토", url: "https://m.earticle.net/Article/A378562" },
+      { label: "한국민족문화대백과사전 — 호민론", url: "https://encykorea.aks.ac.kr/Article/E0063752" },
+    ],
+  },
+  {
+    thinker: "imyunjidang", article: 11, relation: "compare",
+    work: "『윤지당유고』", place: "「극기복례위인설」", quote: "我雖婦人 而所受之性 初無男女之殊",
+    idea: "“나는 비록 여자이지만 타고난 성품에는 처음부터 남녀의 다름이 없다”는 뜻의 글을 남겼어요.",
+    gap: "도덕을 닦을 바탕이 같다는 말이지, 법 앞의 평등이나 여성의 정치 참여를 요구한 글은 아닙니다.",
+    why: "헌법의 평등권에 영향을 주었다는 자료는 없습니다. 뒷세대 여성 학자 강정일당이 이 말을 이어받아 배움의 힘으로 삼았습니다.",
+    sources: [
+      { label: "우리역사넷(국사편찬위원회) — 임윤지당 항목(극기복례위인설 인용)", url: "https://contents.history.go.kr/mobile/km/view.do?levelId=km_024_0040_0050_0020" },
+      { label: "성신여자대학교 학위논문 — 임윤지당의 성리학 연구(강정일당 척독에 인용된 한문 수록)", url: "https://repository.sungshin.ac.kr/bitstream/2025.oak/5661/2/%e4%bb%bb%e5%85%81%e6%91%af%e5%a0%82%ec%9d%98%20%e6%80%a7%e7%90%86%e5%ad%b8%20%e7%a1%8f%e7%a9%b6.pdf" },
+      { label: "케임브리지대 출판부 — Sungmoon Kim, Im Yunjidang 발췌(영어)", url: "https://assets.cambridge.org/97810090/10665/excerpt/9781009010665_excerpt.pdf" },
+    ],
+  },
+  {
+    thinker: "hongdaeyong", article: 15, relation: "compare",
+    work: "『담헌서』", place: "「임하경륜」", quote: "有才有學 則農賈之子坐於廊廟而不以爲僭",
+    idea: "재능과 학식이 있으면 농부와 장사꾼의 아들도 높은 자리에 앉을 수 있다고 했어요. 일하지 않는 양반은 꾸짖었어요.",
+    gap: "직업을 스스로 고를 자유가 아니라, 나라가 재능에 맞춰 일을 나누어 맡기는 구상이었습니다.",
+    why: "직업선택의 자유로 이어졌다는 자료를 찾지 못했습니다.",
+    sources: [
+      { label: "위키문헌 — 담헌서 내집 4권 보유 임하경륜(한문 원문)", url: "https://ko.wikisource.org/wiki/%EB%8B%B4%ED%97%8C%EC%84%9C/%EB%82%B4%EC%A7%91_4%EA%B6%8C/%EB%B3%B4%EC%9C%A0/%EC%9E%84%ED%95%98%EA%B2%BD%EB%A5%9C" },
+      { label: "한국민족문화대백과사전 — 임하경륜", url: "https://encykorea.aks.ac.kr/Article/E0047723" },
+    ],
+  },
+  {
+    thinker: "hongdaeyong", article: 31, relation: "compare",
+    work: "『담헌서』", place: "「임하경륜」", quote: "面中子弟八歲以上 咸聚而敎之",
+    idea: "면마다 학교를 세우고 여덟 살이 넘은 아이들을 모두 모아 가르치자고 했어요.",
+    gap: "배울 ‘권리’가 아니라 나라의 인재를 기르고 뽑는 제도였습니다. 여자아이를 포함한다는 말도 없습니다.",
+    why: "의무교육으로 이어졌다는 자료를 찾지 못했습니다.",
+    sources: [
+      { label: "위키문헌 — 담헌서 내집 4권 보유 임하경륜(한문 원문)", url: "https://ko.wikisource.org/wiki/%EB%8B%B4%ED%97%8C%EC%84%9C/%EB%82%B4%EC%A7%91_4%EA%B6%8C/%EB%B3%B4%EC%9C%A0/%EC%9E%84%ED%95%98%EA%B2%BD%EB%A5%9C" },
+      { label: "한국민족문화대백과사전 — 임하경륜", url: "https://encykorea.aks.ac.kr/Article/E0047723" },
+    ],
+  },
+  {
+    thinker: "hongdaeyong", article: 35, relation: "compare",
+    work: "『담헌서』", place: "「의산문답」", quote: "自天而視之 人與物均也",
+    idea: "사람 눈에는 사람이 귀해 보이지만, 하늘에서 보면 사람과 만물이 고르다고 했어요.",
+    gap: "자연을 보호하자거나 환경권을 주장한 글이 아니라, 사람 중심의 눈에서 벗어나 보자는 이야기입니다.",
+    why: "환경권에 영향을 주었다는 자료가 없습니다. 이 글을 다룬 연구도 환경권으로 풀이하지 않습니다.",
+    sources: [
+      { label: "한국학술지인용색인(KCI) — 곽혜성, 담헌 홍대용의 탈성리학적 사상의 형성(원문 각주 수록)", url: "https://journal.kci.go.kr/insewtdgu/archive/articlePdf?artiId=ART002435136" },
+    ],
+  },
+  {
+    thinker: "jeongyakyong", article: 12, relation: "compare",
+    work: "『목민심서』", place: "형전 ‘단옥·신형·휼수’",
+    idea: "고을 수령은 형벌을 조심해서 쓰고, 법에 없는 벌을 주지 말며, 갇힌 사람을 돌보아야 한다고 했어요.",
+    gap: "갇힌 사람이 요구할 수 있는 권리가 아니라 수령이 베풀 덕목입니다. 매를 때리는 벌 자체를 없애자는 말도 아니었습니다.",
+    why: "신체의 자유 조항으로 이어졌다는 자료를 찾지 못했습니다. 죄수를 돌보는 규정은 조선의 법전에도 이미 있었습니다.",
+    sources: [
+      { label: "한국민족문화대백과사전 — 목민심서", url: "https://encykorea.aks.ac.kr/Article/E0018631" },
+      { label: "한국민족문화대백과사전 — 휼수(조선의 죄수 돌봄 제도)", url: "https://encykorea.aks.ac.kr/Article/E0065864" },
+    ],
+  },
+  {
+    thinker: "jeongyakyong", article: 23, relation: "compare",
+    work: "『여유당전서』", place: "「전론」 여전제",
+    idea: "마을 사람들이 땅을 함께 갖고 함께 농사지은 뒤, 일한 날수에 따라 나누자고 했어요.",
+    gap: "재산권은 개인이 재산을 갖고 쓰는 권리인데, 여전제는 땅의 개인 소유를 없애자는 구상이라 방향이 반대에 가깝습니다.",
+    why: "재산권과 이어졌다는 자료는 없습니다. 재산권을 공공복리에 맞게 써야 한다는 제23조 제2항과 견주어 볼 만합니다.",
+    sources: [
+      { label: "한국민족문화대백과사전 — 여전론", url: "https://encykorea.aks.ac.kr/Article/E0036474" },
+      { label: "한국민족문화대백과사전 — 한전론(농자득전 원칙 언급)", url: "https://encykorea.aks.ac.kr/Article/E0061940" },
+    ],
+  },
+  {
+    thinker: "jeongyakyong", article: 24, relation: "later",
+    work: "『여유당전서』", place: "「원목」·「탕론」",
+    idea: "처음에는 백성만 있었고, 다툼을 풀어 줄 사람을 백성이 차례로 뽑아 올려 임금까지 생겼다고 했어요. 그러니 다스리는 이는 백성을 위해 있다고 했어요.",
+    gap: "오늘 같은 선거를 하자고 제안한 글이 아니라 옛날을 풀이한 글입니다. 백성 한 사람 한 사람이 투표하는 방식도 아니었습니다.",
+    why: "조광 등 뒷날의 학자들이 국민주권이나 민주주의 사상으로 풀이했습니다. 근대 민주주의로 보기 어렵다고 반대하는 학자들도 있습니다.",
+    sources: [
+      { label: "Korea Journal 55-4(2015) — Yi Jong-woo, Power and Violence between the Choosers and the Chosen… (영어)", url: "https://accesson.kr/kj/assets/pdf/8387/journal-55-4-36.pdf" },
+      { label: "Korea-Canada Blog — 원목 영어 번역", url: "https://korcan50years.com/2013/04/11/%EC%9B%90%EB%AA%A9%E5%8E%9F%E7%89%A7/" },
+      { label: "한국민족문화대백과사전 — 탕론", url: "https://encykorea.aks.ac.kr/Article/E0058854" },
+    ],
+  },
+  {
+    thinker: "jeongyakyong", article: 26, relation: "later",
+    work: "「자찬묘지명」", place: "곡산의 이계심 사건",
+    idea: "세금을 부풀려 걷은 데 항의한 이계심이 백성의 고통을 적은 글을 들고 왔을 때, 벌하지 않고 풀어 주었어요. 백성이 항의하지 않으면 관청이 밝아질 수 없다고 했어요.",
+    gap: "나라가 청원을 살펴야 할 의무가 있었던 것이 아니라, 한 수령의 너그러운 판단이었습니다. 조정에서는 앞장선 사람을 처형하라고 했습니다.",
+    why: "오늘날 한 법학자가 신문 칼럼에서 이 이야기를 끌어와 권력을 비판할 시민의 자유를 설명했습니다. 청원권 조항에 직접 영향을 주었다는 자료는 없습니다.",
+    sources: [
+      { label: "중앙일보 미주판(2024. 3. 8.) — 박석무 칼럼(출전으로 자찬묘지명 집중본, 사암선생연보)", url: "https://www.koreadaily.com/article/20240308225116544" },
+      { label: "주간경향 — 조국의 눈: '이계심' '정약용' 더 필요하다(한문 인용)", url: "https://weekly.khan.co.kr/article/19938" },
+      { label: "우리역사넷 — 버거운 백성의 의무(이계심 사건)", url: "https://contents.history.go.kr/front/ht/view.do?levelId=ht_005_0030_0010" },
+    ],
+  },
+  {
+    thinker: "jeongyakyong", article: 27, relation: "compare",
+    work: "『흠흠신서』", place: "서문",
+    idea: "사람을 살리고 죽이는 일은 하늘의 권한이니, 재판하는 관리는 조심하고 또 조심해야 한다고 했어요.",
+    gap: "재판받는 사람의 권리가 아니라 재판하는 관리의 태도를 말했습니다. 한 수령이 수사와 재판을 모두 맡는 제도도 그대로였습니다.",
+    why: "재판을 받을 권리로 이어졌다는 자료를 찾지 못했습니다.",
+    sources: [
+      { label: "한국콘텐츠학회논문지 16-5(2016) — 김은기·조현빈, 수사실무 및 법과학 지침서로서 흠흠신서의 재해석(서문 요약)", url: "https://koreascience.kr/article/JAKO201616853628490.pdf" },
+      { label: "한국민족문화대백과사전 — 흠흠신서", url: "https://encykorea.aks.ac.kr/Article/E0065946" },
+    ],
+  },
+  {
+    thinker: "jeongyakyong", article: 34, relation: "compare",
+    work: "『목민심서』", place: "애민 ‘구재’",
+    idea: "불이나 물의 재난이 나면 내가 불에 타고 물에 빠진 것처럼 서둘러 구하고, 미리 막을 대책도 세우라고 했어요.",
+    gap: "백성이 요구할 권리가 아니라 수령이 할 일이었습니다. 지금은 재해를 예방하고 국민을 보호하는 일이 나라의 의무입니다(제34조 제6항).",
+    why: "헌법 조항으로 이어졌다는 자료는 없습니다. 오늘의 재난 정책과 견준 연구가 있습니다.",
+    sources: [
+      { label: "JCCT 9-5(2023) — 김봉화, 목민심서를 통해 한국적 복지정책에 대한 연구", url: "https://www.koreascience.or.kr/article/JAKO202329860834418.pdf" },
+      { label: "한국민족문화대백과사전 — 목민심서", url: "https://encykorea.aks.ac.kr/Article/E0018631" },
+    ],
+  },
+  {
+    thinker: "choesihyeong", article: 10, relation: "later",
+    work: "『해월신사법설』", place: "「대인접물」", quote: "人是天 事人如天",
+    idea: "사람이 곧 하늘이니 사람 섬기기를 하늘 섬기듯 하라고 했어요. 베 짜는 며느리도 한울님이고, 어린이를 때리는 것은 한울님을 때리는 것이라고 가르쳤어요.",
+    gap: "사람 안에 한울님을 모셨다는 믿음에서 나온 가르침입니다. 헌법의 존엄은 믿음과 상관없이 모든 사람에게 있습니다.",
+    why: "1920년대 천도교의 방정환과 김기전이 이끈 어린이 운동을 동학의 정신에서 나온 것으로 풀이하는 연구가 있습니다. 헌법 제10조에 영향을 주었다는 자료는 찾지 못했습니다.",
+    sources: [
+      { label: "대순사상논총 48집(2024) — 김용환, 동학 인내천과 대순사상 삼요체의 비교연구", url: "https://koreascience.kr/article/JAKO202414143264023.pdf" },
+      { label: "제주대 석사학위논문(2004) — 동학의 교육사상과 현대적 의의(각주에 「대인접물」)", url: "https://mslib.jejunu.ac.kr/bitstream/2020.oak/16124/2/%e6%9d%b1%e5%ad%b8%ec%9d%98%20%e6%95%8e%e8%82%b2%e6%80%9d%e6%83%b3%ea%b3%bc%20%e7%8f%be%e4%bb%a3%e7%9a%84%20%e6%84%8f%e7%be%a9.pdf" },
+      { label: "한국민족문화대백과사전 — 삼경설", url: "https://encykorea.aks.ac.kr/Article/E0026458" },
+      { label: "정정숙, 동학 해월사상에 담긴 에코페미니즘 연구", url: "https://www.kbedu.or.kr/bbs/data/kbedu_or_kr/ins_bbs2/2006042636575695.pdf" },
+      { label: "동학학보 10호(2005) — 윤석산, 천도교의 가르침과 어린이 교육 초록", url: "https://m.earticle.net/Article/A297103" },
+    ],
+  },
+  {
+    thinker: "choesihyeong", article: 35, relation: "later",
+    work: "『해월신사법설』", place: "「삼경」", quote: "人吾同胞 物吾同胞",
+    idea: "하늘과 사람을 공경하는 데서 멈추지 말고 물건까지 공경하라고 했어요.",
+    gap: "만물 안의 한울님을 공경하라는 종교의 가르침입니다. 깨끗한 환경에서 살 권리나 나라의 의무를 말한 것은 아닙니다.",
+    why: "오늘날 학자들이 이 생각을 자연 존중과 생태 사상으로 풀이합니다. 헌법의 환경권에 영향을 주었다는 자료는 없습니다.",
+    sources: [
+      { label: "정정숙, 동학 해월사상에 담긴 에코페미니즘 연구", url: "https://www.kbedu.or.kr/bbs/data/kbedu_or_kr/ins_bbs2/2006042636575695.pdf" },
+      { label: "한국민족문화대백과사전 — 삼경설", url: "https://encykorea.aks.ac.kr/Article/E0026458" },
+      { label: "한국민족문화대백과사전 — 삼경사상", url: "https://encykorea.aks.ac.kr/Article/E0076080" },
+    ],
+  },
+  {
+    thinker: "choesihyeong", article: 36, relation: "compare",
+    work: "『해월신사법설』", place: "「부화부순」·「부인수도」",
+    idea: "부인은 한 집안의 주인이라고 했고, 앞으로 도를 깨친 여성이 많이 나올 것이라고 했어요.",
+    gap: "집안일과 집안의 화목을 여성의 몫으로 두었습니다. 부부가 평등하다는 헌법의 생각과는 거리가 있습니다.",
+    why: "혼인과 가족생활의 양성평등 조항에 영향을 주었다는 자료를 찾지 못했습니다.",
+    sources: [
+      { label: "정정숙, 동학 해월사상에 담긴 에코페미니즘 연구", url: "https://www.kbedu.or.kr/bbs/data/kbedu_or_kr/ins_bbs2/2006042636575695.pdf" },
+      { label: "동학학보 44호(2017) — 조극훈, 생명철학의 관점에서 본 동학의 여성관 초록", url: "https://www.earticle.net/Article/A309930" },
+    ],
+  },
+  {
+    thinker: "yugiljun", article: 15, relation: "compare",
+    work: "『서유견문』", place: "제4편 「인민의 권리」",
+    idea: "사람은 태어나면서 자유를 가진다고 보고, 그 가운데 하나로 ‘영업의 자유’를 소개했어요.",
+    gap: "자유마다 지켜야 할 도리를 짝지어 설명했습니다. 지금은 도덕을 잘 지키는 사람만 권리를 갖는 것이 아니며, 제한하려면 법률이 있어야 합니다.",
+    why: "책은 갑오개혁의 바탕이 되었다고 평가받지만, 이 대목이 뒷날의 헌법으로 이어졌다는 자료는 찾지 못했습니다.",
+    sources: [
+      { label: "Korea Journal 43-4 — Ahn Wae-soon, A Review of the Intellectual Thrust to Adopt Democracy in the Late 19th Century (영어)", url: "https://accesson.kr/kj/assets/pdf/8025/journal-43-4-164.pdf" },
+      { label: "가천법학 5-2(2012) — 최창호, 서유견문에 나타난 유길준의 헌법사상에 관한 소고", url: "https://db.koreascholar.com/Article/Detail/265708" },
+      { label: "한국민족문화대백과사전 — 유길준", url: "https://encykorea.aks.ac.kr/Article/E0041318" },
+      { label: "철학·사상·문화 39호(2022) — 전지훈·유흔우, 서유견문에서의 궁리와 격물개념에 관한 연구(서양사정과의 관계)", url: "https://journal.kci.go.kr/insewtdgu/archive/articlePdf?artiId=ART002855783" },
+    ],
+  },
+  {
+    thinker: "yugiljun", article: 21, relation: "compare",
+    work: "『서유견문』", place: "제4편 「인민의 권리」",
+    idea: "사람들이 모일 자유, 곧 ‘집회의 자유’를 타고난 권리의 하나로 소개했어요.",
+    gap: "백성을 먼저 가르쳐야 정치에 참여할 수 있다고 보았으니, 곧바로 모두에게 열자는 주장은 아니었습니다.",
+    why: "뒷날의 헌법에 영향을 주었다는 자료를 찾지 못했습니다.",
+    sources: [
+      { label: "Korea Journal 43-4 — Ahn Wae-soon (영어)", url: "https://accesson.kr/kj/assets/pdf/8025/journal-43-4-164.pdf" },
+      { label: "가천법학 5-2(2012) — 최창호", url: "https://db.koreascholar.com/Article/Detail/265708" },
+    ],
+  },
+  {
+    thinker: "josoang", article: 11, relation: "direct",
+    work: "「대한민국 건국강령」(1941)", place: "제1장 제6·7항, 제3장 제4항",
+    idea: "정치, 경제, 교육을 고르게 하는 나라를 세우자고 했고, 여성이 남성과 평등한 권리를 가진다고 정했어요.",
+    gap: "삼균주의에 반대하는 사람에게는 선거권을 주지 않는다는 규정도 있었습니다. 생각이 다르다고 권리를 빼앗는 것은 오늘의 평등과 맞지 않습니다.",
+    why: "1948년 제헌국회에서 헌법기초위원장 서상일이 삼균주의의 뜻이 헌법에 담겨 있다고 답했고, 유진오도 초안의 참고자료로 건국강령을 들었습니다. 다른 나라 헌법의 영향이 더 컸다고 보는 학자도 있습니다.",
+    sources: [
+      { label: "서울대 석사학위논문(core.ac.uk) — 유경민, 헌법상 균등 개념에 대한 연구: 조소앙의 삼균주의와 관련하여(2021)", url: "https://core.ac.uk/download/522189231.pdf" },
+      { label: "중앙법학 10-1(2008) — 신우철, 건국강령(1941. 10. 28) 연구 초록", url: "https://cau.scholarworks.kr/item/02943277-ef33-48c5-9a13-1109f9dd30e3" },
+      { label: "위키문헌 — 대한민국 임시정부 건국 강령", url: "https://ko.wikisource.org/wiki/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EC%9E%84%EC%8B%9C%EC%A0%95%EB%B6%80_%EA%B1%B4%EA%B5%AD_%EA%B0%95%EB%A0%B9" },
+      { label: "한국민족문화대백과사전 — 삼균주의", url: "https://encykorea.aks.ac.kr/Article/E0026495" },
+    ],
+  },
+  {
+    thinker: "josoang", article: 24, relation: "later",
+    work: "「대한민국 건국강령」(1941)", place: "제3장 제2·4항",
+    idea: "만 18세가 넘은 남녀라면 믿음, 재산, 출신을 가리지 않고 선거권을 주자고 했어요.",
+    gap: "삼균주의에 반대하는 사람의 선거권을 막는 규정이 있어, 모두의 보통선거와는 달랐습니다.",
+    why: "연구자들은 건국강령이 1948년 헌법에 두루 영향을 주었다고 봅니다. 선거권 조항만 콕 집어 이어진다고 한 자료는 찾지 못해 한 단계 낮추었습니다.",
+    sources: [
+      { label: "서울대 석사학위논문(core.ac.uk) — 유경민(2021)", url: "https://core.ac.uk/download/522189231.pdf" },
+      { label: "위키문헌 — 대한민국 임시정부 건국 강령", url: "https://ko.wikisource.org/wiki/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EC%9E%84%EC%8B%9C%EC%A0%95%EB%B6%80_%EA%B1%B4%EA%B5%AD_%EA%B0%95%EB%A0%B9" },
+      { label: "한국민족문화대백과사전 — 삼균주의", url: "https://encykorea.aks.ac.kr/Article/E0026495" },
+    ],
+  },
+  {
+    thinker: "josoang", article: 31, relation: "direct",
+    work: "「대한민국 건국강령」(1941)", place: "제3장 제2·7항",
+    idea: "초등학교부터 고등교육까지 돈을 내지 않고 배우고, 배울 때를 놓친 사람에게도 무상으로 가르치자고 했어요.",
+    gap: "헌법이 보장하는 무상교육은 의무교육입니다. 건국강령처럼 고등교육까지 무상으로 정하지는 않았습니다.",
+    why: "1948년 헌법의 ‘균등하게 교육을 받을 권리’에 삼균주의가 담겼다고 논증한 연구가 있고, 이 말은 지금의 제31조로 이어졌습니다.",
+    sources: [
+      { label: "서울대 석사학위논문(core.ac.uk) — 유경민(2021)", url: "https://core.ac.uk/download/522189231.pdf" },
+      { label: "서울대 S-Space — 같은 논문 서지와 초록", url: "https://s-space.snu.ac.kr/handle/10371/178427" },
+      { label: "중앙법학 10-1(2008) — 신우철 초록", url: "https://cau.scholarworks.kr/item/02943277-ef33-48c5-9a13-1109f9dd30e3" },
+    ],
+  },
+  {
+    thinker: "josoang", article: 34, relation: "later",
+    work: "「대한민국 건국강령」(1941)", place: "제3장 제4·5항",
+    idea: "일할 권리, 쉴 권리, 도움받을 권리를 들고 농민과 노동자의 무상 의료를 약속했어요.",
+    gap: "땅과 큰 산업을 나라의 것으로 하자는 계획과 한 묶음이었습니다. 지금 헌법은 개인의 재산권을 바탕으로 합니다.",
+    why: "건국강령이 1948년 헌법에 영향을 주었다는 연구는 있지만, 사회보장 조항의 뿌리를 두고는 의견이 갈립니다.",
+    sources: [
+      { label: "서울대 석사학위논문(core.ac.uk) — 유경민(2021)", url: "https://core.ac.uk/download/522189231.pdf" },
+      { label: "위키문헌 — 대한민국 임시정부 건국 강령", url: "https://ko.wikisource.org/wiki/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EC%9E%84%EC%8B%9C%EC%A0%95%EB%B6%80_%EA%B1%B4%EA%B5%AD_%EA%B0%95%EB%A0%B9" },
+      { label: "중앙법학 10-1(2008) — 신우철 초록", url: "https://cau.scholarworks.kr/item/02943277-ef33-48c5-9a13-1109f9dd30e3" },
+    ],
+  },
+];

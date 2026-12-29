@@ -1,0 +1,57 @@
+---
+// 기본권 페이지에서 그 권리와 닿아 있는 사상가를 보여 주는 구역. 내용은 src/data/thinkers/에 있다.
+import { linksOfArticle, thinkerOf, thinkerRegions, relationOf, thoughtQuestions } from "../data/thinkers";
+interface Props { article: number }
+const { article } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const items = linksOfArticle(article).map((l) => {
+  const t = thinkerOf(l.thinker);
+  return { l, t, region: thinkerRegions.find((r) => r.key === t.region)!.name, rel: relationOf(l.relation).name };
+});
+---
+{items.length > 0 && (
+  <section class="tfr" id="thinkers" aria-labelledby={`tfr-${article}`}>
+    <h2 id={`tfr-${article}`}>🧠 이 권리를 생각한 사람들</h2>
+    <p class="tfr-lead">옛사람들은 ‘기본권’이라는 말을 쓰지 않았어요. 오늘의 권리와 <b>닮은 점과 다른 점</b>을 함께 봐요. <a href={`${base}thinkers#marks`}>표시의 뜻</a></p>
+    <ul class="tfr-list">
+      {items.map(({ l, t, region, rel }) => (
+        <li>
+          <p class="tfr-top"><span>{region}</span><span class="rel" data-rel={l.relation}>{rel}</span></p>
+          <h3><a href={`${base}thinkers#${t.id}`}>{t.name}</a> <small>{t.years}</small></h3>
+          <p>{l.idea}</p>
+          <details>
+            <summary>다른 점과 원전 보기</summary>
+            <p><b>오늘의 권리와 다른 점</b> {l.gap}</p>
+            <p><b>왜 ‘{rel}’인가요?</b> {l.why}</p>
+            <p><b>원전</b> {l.work} {l.place}{l.quote && <span class="tfr-quote" lang="zh-Hant">{l.quote}</span>}</p>
+            <p class="tfr-src">자료: {l.sources.map((s, i) => <>{i > 0 && " · "}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}</p>
+          </details>
+        </li>
+      ))}
+    </ul>
+    {thoughtQuestions[article] && <p class="tfr-ask"><b>견주어 생각해 봐요</b> {thoughtQuestions[article]}</p>}
+  </section>
+)}
+
+<style>
+  .tfr { margin: 2.4rem 0; word-break: keep-all; overflow-wrap: break-word; scroll-margin-top: 1rem; }
+  .tfr h2 { font-size: 1.3rem; margin: 0 0 .3rem; }
+  .tfr-lead { margin: 0 0 1rem; color: var(--muted); }
+  .tfr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+  .tfr-list li { padding: 1rem 1.2rem .4rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+  .tfr-list p { margin: 0 0 .5rem; }
+  .tfr-top { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; color: var(--muted); font-weight: 700; }
+  .rel { padding: 0 .7rem; border-radius: 999px; border: 2px solid var(--accent); color: var(--accent); background: var(--bg); }
+  .rel[data-rel="direct"] { background: var(--accent); color: var(--bg); }
+  .rel[data-rel="compare"] { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+  h3 { margin: 0 0 .3rem; font-size: 1.2rem; line-height: 1.4; }
+  h3 small { font-weight: 400; font-size: 1rem; color: var(--muted); }
+  summary { display: flex; align-items: center; min-height: 48px; color: var(--accent); font-weight: 700; cursor: pointer; }
+  summary::after { content: "＋"; margin-left: .4rem; }
+  details[open] summary::after { content: "－"; }
+  summary:focus-visible, .tfr a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  details b, .tfr-ask b { display: block; }
+  .tfr-quote { display: block; color: var(--muted); }
+  .tfr-src { color: var(--muted); overflow-wrap: anywhere; }
+  .tfr-ask { margin: 1rem 0 0; padding: .8rem 1rem; border-left: 4px solid var(--accent); background: var(--card); }
+</style>
