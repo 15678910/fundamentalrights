@@ -17,13 +17,13 @@ const items = linksOfArticle(article).map((l) => {
       {items.map(({ l, t, region, rel }) => (
         <li>
           <p class="tfr-top"><span>{region}</span><span class="rel" data-rel={l.relation}>{rel}</span></p>
-          <h3><a href={`${base}thinkers#${t.id}`}>{t.name}</a> <small>{t.years}</small></h3>
+          <h3><a href={`${base}thinkers#${t.id}`}>{t.name}</a>{" "}<small>{t.years}</small></h3>
           <p>{l.idea}</p>
           <details>
             <summary>다른 점과 원전 보기</summary>
             <p><b>오늘의 권리와 다른 점</b> {l.gap}</p>
             <p><b>왜 ‘{rel}’인가요?</b> {l.why}</p>
-            <p><b>원전</b> {l.work} {l.place}{l.quote && <span class="tfr-quote" lang="zh-Hant">{l.quote}</span>}</p>
+            <p><b>원전</b> {`${l.work} ${l.place}`}{l.quote && <span class="tfr-quote" lang="zh-Hant">{l.quote}</span>}</p>
             {l.check && <p><b>확인한 방법</b> {l.check}</p>}
             <p class="tfr-src">자료: {l.sources.map((s, i) => <>{i > 0 && " · "}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}</p>
           </details>
