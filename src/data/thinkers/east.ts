@@ -447,6 +447,7 @@ export const eastLinks: ThoughtLink[] = [
     idea: "세계인권선언 제1조를 만들 때 ‘이성’ 옆에 유교의 ‘인(仁)’을 넣자고 했어요. 회의를 거치며 이 말은 ‘양심’으로 바뀌어 들어갔어요.",
     gap: "‘양심’은 남과 함께 느끼는 마음이라는 ‘인’의 뜻을 다 담지 못했습니다.",
     why: "초안을 만든 사람이라 세계인권선언에 직접 영향을 주었습니다. 우리 헌법 제10조에 직접 영향을 주었다는 뜻은 아닙니다.",
+    check: "유엔 회의록은 아직 직접 읽지 못해, 회의록을 인용한 논문으로 확인했어요.",
     sources: [
       { label: "Sinkwan Cheng, Translation, Power Hierarchy, and the Globalization of the Concept 'Human Rights', The Age of Human Rights Journal 4(2015, 영어)", url: "https://philarchive.org/archive/CHETPH-2" },
       { label: "컬럼비아대학교 CCNMTL, 세계인권선언 제1조 초안 과정 1(영어)", url: "https://ccnmtl.columbia.edu/projects/mmt/udhr/article_1/drafting_history.html" },

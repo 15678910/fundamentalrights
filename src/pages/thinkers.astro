@@ -47,7 +47,7 @@ const rightOf = (article: number) => {
                     <li>
                       <p class="top"><a href={x.href}>{x.label}</a><span class="rel" data-rel={l.relation}>{relationOf(l.relation).name}</span></p>
                       <p>{l.idea}</p>
-                      <p class="src">{l.work} {l.place}</p>
+                      <p class="src">{l.work} {l.place}{l.check && <> · {l.check}</>}</p>
                     </li>
                   );
                 })}

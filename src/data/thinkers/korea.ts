@@ -99,11 +99,12 @@ export const koreaThinkers: Thinker[] = [
 export const koreaLinks: ThoughtLink[] = [
   {
     thinker: "jeongdojeon", article: 38, relation: "compare",
-    work: "『조선경국전』", place: "부전(賦典) ‘부세’",
+    work: "『조선경국전』", place: "상편 부전(賦典) ‘부세’(『삼봉집』 권7)",
     idea: "백성이 세금을 내어 다스리는 이를 먹여 살리니, 임금은 그만큼 백성에게 갚아야 한다고 했어요.",
     gap: "백성은 세금을 정하는 데 참여하는 주체가 아니었습니다. 지금은 국민이 뽑은 국회가 법률로 세금을 정합니다.",
     why: "납세의 의무 조항으로 이어졌다는 자료를 찾지 못했습니다. ‘세금을 걷는 쪽에도 갚을 책임이 있다’는 점을 견줍니다.",
     sources: [
+      { label: "위키문헌, 『삼봉집』 권7 조선경국전 상(한문 원문)", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%B3%AF%E9%9B%86/%E5%8D%B7%E4%B9%8B%E4%B8%83" },
       { label: "바드대학교 디지털 커먼스(core.ac.uk) — Jihyeong Park, The Incomplete Social Contract: …Jeong Dojeon and Heo Gyun (영어)", url: "https://core.ac.uk/download/346431992.pdf" },
       { label: "한국민족문화대백과사전 — 조선경국전", url: "https://encykorea.aks.ac.kr/Article/E0051911" },
     ],
@@ -115,6 +116,7 @@ export const koreaLinks: ThoughtLink[] = [
     gap: "임금이 잘 다스리려고 열어 주는 통로였습니다. 백성이 나라에 맞서 주장할 수 있는 권리가 아니어서, 막혀도 되찾을 길이 없었습니다.",
     why: "언론의 자유 조항으로 이어졌다는 자료를 찾지 못해 비교로 두었습니다.",
     sources: [
+      { label: "위키문헌, 『정암선생문집』 권2(한문 원문)", url: "https://zh.wikisource.org/wiki/%E9%9D%9C%E8%8F%B4%E5%85%88%E7%94%9F%E6%96%87%E9%9B%86/%E5%8D%B7%E4%BA%8C" },
       { label: "서울신문(2018. 4. 6.) — 고전의 향연: 조광조의 언로론", url: "https://m.seoul.co.kr/news/2018/04/06/20180406023002" },
       { label: "한국민족문화대백과사전 — 정암문집", url: "https://encykorea.aks.ac.kr/Article/E0050535" },
     ],
@@ -125,6 +127,7 @@ export const koreaLinks: ThoughtLink[] = [
     idea: "하늘은 귀한 집이라고 재주를 더 주지 않는데, 나라가 집안과 어머니의 처지를 따져 인재를 버린다고 꼬집었어요.",
     gap: "모든 사람이 공직에 나아갈 권리를 말한 글이 아니라, 임금에게 인재가 필요하다는 글입니다. 신분 제도 자체를 없애자고 하지도 않았습니다.",
     why: "공무담임권으로 이어졌다는 자료가 없습니다. 인간 평등 사상으로 넓혀 읽는 것은 무리라는 연구도 있습니다.",
+    check: "원문은 아직 직접 열어 보지 못해, 우리말 번역을 실은 기사와 논문으로 확인했어요.",
     sources: [
       { label: "바드대학교 디지털 커먼스(core.ac.uk) — Park, The Incomplete Social Contract, 각주에 『성소부부고』 권11 (영어)", url: "https://core.ac.uk/download/346431992.pdf" },
       { label: "프레시안 — 허균 〈유재론〉 인용 기사", url: "https://www.pressian.com/pages/articles/2021042016454895017" },
@@ -182,6 +185,7 @@ export const koreaLinks: ThoughtLink[] = [
     idea: "고을 수령은 형벌을 조심해서 쓰고, 법에 없는 벌을 주지 말며, 갇힌 사람을 돌보아야 한다고 했어요.",
     gap: "갇힌 사람이 요구할 수 있는 권리가 아니라 수령이 베풀 덕목입니다. 매를 때리는 벌 자체를 없애자는 말도 아니었습니다.",
     why: "신체의 자유 조항으로 이어졌다는 자료를 찾지 못했습니다. 죄수를 돌보는 규정은 조선의 법전에도 이미 있었습니다.",
+    check: "원문은 아직 직접 열어 보지 못해, 백과사전의 풀이로 확인했어요.",
     sources: [
       { label: "한국민족문화대백과사전 — 목민심서", url: "https://encykorea.aks.ac.kr/Article/E0018631" },
       { label: "한국민족문화대백과사전 — 휼수(조선의 죄수 돌봄 제도)", url: "https://encykorea.aks.ac.kr/Article/E0065864" },
@@ -190,10 +194,11 @@ export const koreaLinks: ThoughtLink[] = [
   {
     thinker: "jeongyakyong", article: 23, relation: "compare",
     work: "『여유당전서』", place: "「전론」 여전제",
-    idea: "마을 사람들이 땅을 함께 갖고 함께 농사지은 뒤, 일한 날수에 따라 나누자고 했어요.",
-    gap: "재산권은 개인이 재산을 갖고 쓰는 권리인데, 여전제는 땅의 개인 소유를 없애자는 구상이라 방향이 반대에 가깝습니다.",
+    idea: "농사짓는 사람만 땅을 갖게 하고, 마을 사람들이 함께 농사지은 뒤 일한 날수에 따라 거둔 것을 나누자고 했어요.",
+    gap: "재산권은 개인이 재산을 갖고 쓰는 권리인데, 여전제는 땅의 개인 소유를 없애자는 구상이라 방향이 반대에 가깝습니다. 서른여덟 살 때 쓴 글로, 나중 생각과는 다르다고 스스로 적어 두었습니다.",
     why: "재산권과 이어졌다는 자료는 없습니다. 재산권을 공공복리에 맞게 써야 한다는 제23조 제2항과 견주어 볼 만합니다.",
     sources: [
+      { label: "위키문헌, 『여유당전서』 제1집 권11 전론(한문 원문)", url: "https://zh.wikisource.org/wiki/%E8%88%87%E7%8C%B6%E5%A0%82%E5%85%A8%E6%9B%B8/%E7%AC%AC%E4%B8%80%E9%9B%86/%E7%AC%AC%E5%8D%81%E4%B8%80%E5%8D%B7" },
       { label: "한국민족문화대백과사전 — 여전론", url: "https://encykorea.aks.ac.kr/Article/E0036474" },
       { label: "한국민족문화대백과사전 — 한전론(농자득전 원칙 언급)", url: "https://encykorea.aks.ac.kr/Article/E0061940" },
     ],
@@ -205,6 +210,8 @@ export const koreaLinks: ThoughtLink[] = [
     gap: "오늘 같은 선거를 하자고 제안한 글이 아니라 옛날을 풀이한 글입니다. 백성 한 사람 한 사람이 투표하는 방식도 아니었습니다.",
     why: "조광 등 뒷날의 학자들이 국민주권이나 민주주의 사상으로 풀이했습니다. 근대 민주주의로 보기 어렵다고 반대하는 학자들도 있습니다.",
     sources: [
+      { label: "위키문헌, 『여유당전서』 제1집 권10 원목(한문 원문)", url: "https://zh.wikisource.org/wiki/%E8%88%87%E7%8C%B6%E5%A0%82%E5%85%A8%E6%9B%B8/%E7%AC%AC%E4%B8%80%E9%9B%86/%E7%AC%AC%E5%8D%81%E5%8D%B7" },
+      { label: "위키문헌, 『여유당전서』 제1집 권11 탕론(한문 원문)", url: "https://zh.wikisource.org/wiki/%E8%88%87%E7%8C%B6%E5%A0%82%E5%85%A8%E6%9B%B8/%E7%AC%AC%E4%B8%80%E9%9B%86/%E7%AC%AC%E5%8D%81%E4%B8%80%E5%8D%B7" },
       { label: "Korea Journal 55-4(2015) — Yi Jong-woo, Power and Violence between the Choosers and the Chosen… (영어)", url: "https://accesson.kr/kj/assets/pdf/8387/journal-55-4-36.pdf" },
       { label: "Korea-Canada Blog — 원목 영어 번역", url: "https://korcan50years.com/2013/04/11/%EC%9B%90%EB%AA%A9%E5%8E%9F%E7%89%A7/" },
       { label: "한국민족문화대백과사전 — 탕론", url: "https://encykorea.aks.ac.kr/Article/E0058854" },
@@ -213,10 +220,11 @@ export const koreaLinks: ThoughtLink[] = [
   {
     thinker: "jeongyakyong", article: 26, relation: "later",
     work: "「자찬묘지명」", place: "곡산의 이계심 사건",
-    idea: "세금을 부풀려 걷은 데 항의한 이계심이 백성의 고통을 적은 글을 들고 왔을 때, 벌하지 않고 풀어 주었어요. 백성이 항의하지 않으면 관청이 밝아질 수 없다고 했어요.",
+    idea: "세금을 부풀려 걷은 데 항의한 이계심이 백성의 고통을 적은 글을 들고 왔을 때, 벌하지 않고 풀어 주었어요. 백성이 제 몸만 챙기느라 괴로움을 따지지 않기 때문에 관청이 밝아지지 못한다고 했어요.",
     gap: "나라가 청원을 살펴야 할 의무가 있었던 것이 아니라, 한 수령의 너그러운 판단이었습니다. 조정에서는 앞장선 사람을 처형하라고 했습니다.",
     why: "오늘날 한 법학자가 신문 칼럼에서 이 이야기를 끌어와 권력을 비판할 시민의 자유를 설명했습니다. 청원권 조항에 직접 영향을 주었다는 자료는 없습니다.",
     sources: [
+      { label: "위키문헌, 『여유당전서』 제1집 권16 자찬묘지명(한문 원문)", url: "https://zh.wikisource.org/wiki/%E8%88%87%E7%8C%B6%E5%A0%82%E5%85%A8%E6%9B%B8/%E7%AC%AC%E4%B8%80%E9%9B%86/%E7%AC%AC%E5%8D%81%E5%85%AD%E5%8D%B7" },
       { label: "중앙일보 미주판(2024. 3. 8.) — 박석무 칼럼(출전으로 자찬묘지명 집중본, 사암선생연보)", url: "https://www.koreadaily.com/article/20240308225116544" },
       { label: "주간경향 — 조국의 눈: '이계심' '정약용' 더 필요하다(한문 인용)", url: "https://weekly.khan.co.kr/article/19938" },
       { label: "우리역사넷 — 버거운 백성의 의무(이계심 사건)", url: "https://contents.history.go.kr/front/ht/view.do?levelId=ht_005_0030_0010" },
@@ -229,6 +237,7 @@ export const koreaLinks: ThoughtLink[] = [
     gap: "재판받는 사람의 권리가 아니라 재판하는 관리의 태도를 말했습니다. 한 수령이 수사와 재판을 모두 맡는 제도도 그대로였습니다.",
     why: "재판을 받을 권리로 이어졌다는 자료를 찾지 못했습니다.",
     sources: [
+      { label: "위키문헌, 『여유당전서』 제1집 권12 흠흠신서 서(한문 원문)", url: "https://zh.wikisource.org/wiki/%E8%88%87%E7%8C%B6%E5%A0%82%E5%85%A8%E6%9B%B8/%E7%AC%AC%E4%B8%80%E9%9B%86/%E7%AC%AC%E5%8D%81%E4%BA%8C%E5%8D%B7" },
       { label: "한국콘텐츠학회논문지 16-5(2016) — 김은기·조현빈, 수사실무 및 법과학 지침서로서 흠흠신서의 재해석(서문 요약)", url: "https://koreascience.kr/article/JAKO201616853628490.pdf" },
       { label: "한국민족문화대백과사전 — 흠흠신서", url: "https://encykorea.aks.ac.kr/Article/E0065946" },
     ],
@@ -239,6 +248,7 @@ export const koreaLinks: ThoughtLink[] = [
     idea: "불이나 물의 재난이 나면 내가 불에 타고 물에 빠진 것처럼 서둘러 구하고, 미리 막을 대책도 세우라고 했어요.",
     gap: "백성이 요구할 권리가 아니라 수령이 할 일이었습니다. 지금은 재해를 예방하고 국민을 보호하는 일이 나라의 의무입니다(제34조 제6항).",
     why: "헌법 조항으로 이어졌다는 자료는 없습니다. 오늘의 재난 정책과 견준 연구가 있습니다.",
+    check: "책 전체는 아직 직접 열어 보지 못해, 논문에 실린 원문 문장과 백과사전으로 확인했어요.",
     sources: [
       { label: "JCCT 9-5(2023) — 김봉화, 목민심서를 통해 한국적 복지정책에 대한 연구", url: "https://www.koreascience.or.kr/article/JAKO202329860834418.pdf" },
       { label: "한국민족문화대백과사전 — 목민심서", url: "https://encykorea.aks.ac.kr/Article/E0018631" },
@@ -284,10 +294,11 @@ export const koreaLinks: ThoughtLink[] = [
   {
     thinker: "yugiljun", article: 15, relation: "compare",
     work: "『서유견문』", place: "제4편 「인민의 권리」",
-    idea: "사람은 태어나면서 자유를 가진다고 보고, 그 가운데 하나로 ‘영업의 자유’를 소개했어요.",
-    gap: "자유마다 지켜야 할 도리를 짝지어 설명했습니다. 지금은 도덕을 잘 지키는 사람만 권리를 갖는 것이 아니며, 제한하려면 법률이 있어야 합니다.",
+    idea: "권리는 태어나면서 갖는 것이라 하고, 그 가운데 하나로 ‘영업의 자유’를 소개했어요. 좋아하는 생업을 남에게 방해받지 않고 할 수 있고, 직업에 귀하고 천한 구분이 없다고 했어요.",
+    gap: "어떤 일은 먼저 정부의 허가를 받아야 한다고도 했습니다. 자유마다 지켜야 할 도리를 짝지어 설명했지만, 지금은 도덕을 잘 지키는 사람만 권리를 갖는 것이 아니며, 제한하려면 법률이 있어야 합니다.",
     why: "책은 갑오개혁의 바탕이 되었다고 평가받지만, 이 대목이 뒷날의 헌법으로 이어졌다는 자료는 찾지 못했습니다.",
     sources: [
+      { label: "위키문헌, 유길준 『서유견문』 제4편(원문)", url: "https://ko.wikisource.org/wiki/%EC%84%9C%EC%9C%A0%EA%B2%AC%EB%AC%B8/%EC%A0%9C4%ED%8E%B8" },
       { label: "Korea Journal 43-4 — Ahn Wae-soon, A Review of the Intellectual Thrust to Adopt Democracy in the Late 19th Century (영어)", url: "https://accesson.kr/kj/assets/pdf/8025/journal-43-4-164.pdf" },
       { label: "가천법학 5-2(2012) — 최창호, 서유견문에 나타난 유길준의 헌법사상에 관한 소고", url: "https://db.koreascholar.com/Article/Detail/265708" },
       { label: "한국민족문화대백과사전 — 유길준", url: "https://encykorea.aks.ac.kr/Article/E0041318" },
@@ -297,10 +308,11 @@ export const koreaLinks: ThoughtLink[] = [
   {
     thinker: "yugiljun", article: 21, relation: "compare",
     work: "『서유견문』", place: "제4편 「인민의 권리」",
-    idea: "사람들이 모일 자유, 곧 ‘집회의 자유’를 타고난 권리의 하나로 소개했어요.",
-    gap: "백성을 먼저 가르쳐야 정치에 참여할 수 있다고 보았으니, 곧바로 모두에게 열자는 주장은 아니었습니다.",
+    idea: "모여서 의논할 ‘집회의 자유’와 말할 ‘언사(言詞)의 자유’를 타고난 권리로 소개했어요. 나라가 백성의 말길을 넓게 열어야 한다고 했어요.",
+    gap: "사사로운 마음으로 정치를 함부로 따지는 말과 지나친 집회, 비밀 모임은 나라가 막아야 한다고 보았습니다. 오늘의 표현의 자유보다 좁습니다.",
     why: "뒷날의 헌법에 영향을 주었다는 자료를 찾지 못했습니다.",
     sources: [
+      { label: "위키문헌, 유길준 『서유견문』 제4편(원문)", url: "https://ko.wikisource.org/wiki/%EC%84%9C%EC%9C%A0%EA%B2%AC%EB%AC%B8/%EC%A0%9C4%ED%8E%B8" },
       { label: "Korea Journal 43-4 — Ahn Wae-soon (영어)", url: "https://accesson.kr/kj/assets/pdf/8025/journal-43-4-164.pdf" },
       { label: "가천법학 5-2(2012) — 최창호", url: "https://db.koreascholar.com/Article/Detail/265708" },
     ],

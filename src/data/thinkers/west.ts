@@ -297,11 +297,12 @@ export const westLinks: ThoughtLink[] = [
   },
   {
     thinker: "voltaire", article: 20, relation: "later",
-    work: "『관용론』(1763)", place: "책 전체",
+    work: "『관용론』(1763)", place: "6장(함께 볼 곳: 5장)",
     idea: "내가 당하고 싶지 않은 일을 남에게 하지 말라며, 믿음이 다르다고 사람을 죽이는 것은 호랑이나 할 일이라고 했어요.",
     gap: "여러 사람이 모이는 예배까지 허락하자고 하지는 않아, 오늘의 종교의 자유보다 좁습니다.",
     why: "2015년 파리 테러 뒤 많은 사람이 이 책을 다시 읽으며 종교 폭력에 맞서는 상징으로 삼았습니다.",
     sources: [
+      { label: "Early Modern Texts, 볼테르 『관용론』(영어 번역)", url: "https://earlymoderntexts.com/assets/pdfs/voltaire1763.pdf" },
       { label: "르망대, Voltaire, Traité sur la tolérance 발췌·해설(프랑스어 PDF)", url: "https://hemed.univ-lemans.fr/wp-content/uploads/2021/03/mod07_c05_Voltaire-Traite-sur-la-tolerance-.pdf" },
       { label: "Utpictura18(엑스마르세유대), Voltairean tolerance(영어)", url: "https://utpictura18.univ-amu.fr/en/rubriques/archives/voltaire/voltairean-tolerance" },
       { label: "NPR, After Paris Attacks, Voltaire's 'Tolerance' Is Back In Vogue(영어)", url: "https://www.npr.org/sections/parallels/2015/02/15/385422239/after-paris-attacks-voltaires-tolerance-is-back-in-vogue" },
@@ -512,11 +513,12 @@ export const westLinks: ThoughtLink[] = [
   },
   {
     thinker: "bentham", article: 30, relation: "compare",
-    work: "『입법의 이론』", place: "「형법전의 원리」 제2부 18장",
+    work: "『입법의 이론』", place: "「형법전의 원리」 제2부 18장(앳킨슨 번역본은 32장)",
     idea: "가해자가 가난해 갚지 못하면, 피해자의 손해를 공공의 돈으로 갚아 주어야 한다고 했어요.",
-    gap: "벤담에게 보상은 타고난 권리가 아니라 사회의 행복을 늘리는 방법이었습니다.",
+    gap: "벤담에게 보상은 타고난 권리가 아니라 사회의 행복을 늘리는 방법이었습니다. 거짓 신청을 막으려고, 가해자가 재판에서 유죄로 정해진 뒤에만 주자고 했습니다.",
     why: "오늘의 제도로 이어졌다는 자료는 찾지 못했습니다. 1960년대 영국에서 이 제도를 이끈 사람으로는 사회 개혁가 마저리 프라이가 꼽힙니다.",
     sources: [
+      { label: "Internet Archive, 벤담 『입법의 이론』 제2권(앳킨슨 옮김, 1914, 영어)", url: "https://archive.org/stream/benthamstheoryof02bent/benthamstheoryof02bent_djvu.txt" },
       { label: "버지니아공대 석사 논문(1976), 범죄 피해자 보상 연구 (영어)", url: "https://vtechworks.lib.vt.edu/bitstream/handle/10919/94534/LD5655.V856_1976.M43.pdf" },
       { label: "Centre for Crime and Justice Studies, Payment of compensation (영어, 1964년 무렵 글)", url: "https://www.crimeandjustice.org.uk//sites/default/files/2025-03/PSJ%2012%20Payment%20of%20compensation.pdf" },
       { label: "영국 의회 의사록 Hansard, 상원 1962-12-05 폭력범죄 피해자 보상 토론 (영어)", url: "https://api.parliament.uk/historic-hansard/lords/1962/dec/05/crimes-of-violence-compensation-for" },
@@ -565,6 +567,7 @@ export const westLinks: ThoughtLink[] = [
     gap: "자유를 옹호한 까닭이 주로 ‘진실을 찾는 데 쓸모 있어서’였습니다. 제21조는 남의 명예와 권리를 해치지 말라고도 정합니다.",
     why: "표현의 자유를 넓게 보는 법 이론의 바탕으로 자주 소개됩니다.",
     sources: [
+      { label: "Econlib, 밀 『자유론』 2장(영어 원문)", url: "https://www.econlib.org/library/Mill/mlLbty.html?chapter_num=2" },
       { label: "Econlib, 밀 『자유론』 (영어)", url: "https://www.econlib.org/library/Mill/mlLbty.html" },
       { label: "미들테네시주립대 First Amendment Encyclopedia, John Stuart Mill (영어)", url: "https://firstamendment.mtsu.edu/article/john-stuart-mill/" },
     ],

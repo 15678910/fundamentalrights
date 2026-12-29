@@ -37,5 +37,7 @@ export interface ThoughtLink {
   gap: string;
   /** 왜 이 관계로 표시했는지 */
   why: string;
+  /** 원문을 직접 보지 못했을 때, 무엇으로 확인했는지 */
+  check?: string;
   sources: Source[];
 }
